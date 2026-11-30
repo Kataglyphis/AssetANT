@@ -22,6 +22,8 @@ contract, in ANTfrastructure's
 | `scripts/cubemap/equirect_to_cubemap.py` | Six sRGB PNG cube faces from an equirectangular Radiance HDR ([below](#converting-an-hdri-to-cube-faces)) |
 | `assets/<name>/ktx2.json`, `source.lock`, `encoder.lock` | Optional: the settings and the two hub data locks (the source glTF archive, the KTX-Software builds) `scripts/ktx2/gltf_to_ktx2.py` converted the asset with |
 | `scripts/ktx2/gltf_to_ktx2.py` | A glTF's images as UASTC KTX2 with mip chains and Zstandard, named by `KHR_texture_basisu` alone ([below](#converting-gltf-textures-to-ktx2)) |
+| `assets/<name>/gltfpack.json`, `source.lock`, `encoder.lock` | Optional: the options and the two hub data locks (the source GLB's archive, meshoptimizer's source release) `scripts/meshopt/gltfpack_glb.py` compressed the asset with |
+| `scripts/meshopt/gltfpack_glb.py` | A binary glTF's meshes compressed by gltfpack (`EXT_meshopt_compression`), checked against its source ([below](#compressing-a-glbs-meshes-with-gltfpack)) |
 | `scripts/check.py` | Validates every `asset.json` and that the README's asset table lists it |
 | `scripts/check.sh` | The push check (`check.yml`): `check.py`, Python tests and the asset-spec fixture/mutation suite on the family image's pinned CPython; ANTfrastructure's `ci_image_python_require` rejects a host interpreter |
 | `.github/workflows/lint-gates.yml` | ANTfrastructure's pinned ShellCheck, warning ratchet and strict duplication gate over tracked code on every push and pull request |
@@ -207,3 +209,43 @@ BeschleunigerBallett's `Resources/assets.lock` and `cmake/FetchAssets.cmake`: th
 downloads through a per-user cache keyed by the hash, extracts into `Resources/Models`, and leaves a
 stamp so the next configure does nothing. What every fetcher checks, the stamp included:
 [`data-repositories.md` § The lock](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md#the-lock).
+
+## Compressing a GLB's meshes with gltfpack
+
+`scripts/meshopt/gltfpack_glb.py` stores a binary glTF's vertex and index data with `EXT_meshopt_compression`, which
+BeschleunigerBallett's loader (both renderers) decodes. `source.lock` pins the published archive the GLB comes from,
+`encoder.lock` meshoptimizer's source release: its gltfpack binaries are x86_64 only, so the converter builds gltfpack
+from it with the image's `clang++` and `-ffp-contract=off`, and refuses a build that does not report the pinned
+version. `gltfpack.json` holds the options, the extensions the output may require and the copyright.
+
+```bash
+fetch=third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py
+python3 -I "$fetch" --lock assets/Colosseum-web/source.lock --dest .work/in --extract
+python3 -I "$fetch" --lock assets/Colosseum-web/encoder.lock --dest .work/in
+python3 -I scripts/meshopt/gltfpack_glb.py .work/in assets/Colosseum-web .work/Resources/Models/Colosseum-web
+bash scripts/pack.sh --record .work/Resources dist Colosseum-web
+```
+
+- `-vpf -vtf -vp 16 -vt 16`: positions and UVs stay floats. gltfpack's defaults quantize positions to one 14-bit grid
+  over the scene, which an 8 km ground makes half a metre, and UVs to 12 bits, which tiling UVs up to 508 cannot take;
+  it warned of 161 % and 64 % error. Any gltfpack warning fails the conversion. The floats are not lossless: `-c` and
+  `-cc` round them to `bits + 1` mantissa bits through the exponential filter, `-cc` with one exponent per axis and
+  mesh. At gltfpack's default 14 bits that grid moved coplanar faces of the Colosseum's pavilions apart, and 3,953
+  pixels of the golden harness's 1200x768 frame differed by more than 64 from v1's; at 16 bits 1,486 did (1.0 MB
+  more), and 255 with no quantization at all (`-noq -cc`, 37.9 MB), where only the new draw order flips coplanar
+  ties. Normals take gltfpack's 8-bit default: at 10 bits as many pixels differed by more than 32.
+- `-cc` over `-c`: 25.1 against 26.8 MB for `Colosseum-web.glb` at 16 bits. `-cz` writes `KHR_meshopt_compression`,
+  which the loader does not read, so `required` refuses it.
+- `-ke` keeps the scene's `extras.active_camera`. gltfpack drops `asset.copyright` always, so the converter writes
+  `gltfpack.json`'s back, and puts the exporter's name before gltfpack's in `asset.generator`.
+- The textures are copied byte for byte (gltfpack's `-tc` and `-tw` need its BasisU and WebP build).
+- The output is compared with its source and refused when it differs: the image bytes, the samplers, the material
+  names, the triangles and attribute names per material over every instance, the scene's extras, each camera and
+  punctual light by its node's name (what it is and where, without its own name, which gltfpack drops) and the drawn
+  bounds. `gltfpack-report.json` records the source and encoder hashes, the compiler, the options, both GLBs' sizes
+  and hashes, and gltfpack's own report.
+
+`Colosseum-web` v2 took a minute in the family image on six arm64 cores, building gltfpack included; two clean runs
+gave the same archive, and gltfpack built with GCC wrote the same GLB as the clang build with 14-bit options
+(2026-11-30). Its input is release-only, so the asset is too (`source` is `null`), published by hand.
+`scripts/tests/test_gltfpack_glb.py` checks the credit, the comparison and both pins with a stand-in for gltfpack.

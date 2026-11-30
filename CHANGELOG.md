@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add `Colosseum-web` v2, v1's GLB with its meshes compressed by gltfpack 1.3 (`EXT_meshopt_compression`, positions
+  and UVs as floats with 17-bit mantissas, 8-bit normals), and `scripts/meshopt/gltfpack_glb.py`, which builds
+  gltfpack from meshoptimizer's source release, restores the copyright gltfpack drops and refuses an output whose
+  images, materials, triangles, attributes, cameras, lights or active camera differ from its source; both inputs are
+  pinned in hub data locks, and clean runs give the same archive.
+
 - Add `Colosseum-ktx2`, `Colosseum-gltf` with its 69 textures as UASTC KTX2 (Zstandard, full mip chains) named by
   `KHR_texture_basisu` alone, release-only under CC BY 4.0 with a NOTICE of both conversions, and
   `scripts/ktx2/gltf_to_ktx2.py`, which converts a glTF archive with a KTX-Software build, both pinned in hub data

@@ -1,0 +1,24 @@
+{
+  "glb": "Colosseum-web.glb",
+  "encoder": "1.3",
+  "cxx": "clang++",
+  "options": [
+    "-kv",
+    "-ke",
+    "-vpf",
+    "-vtf",
+    "-vp",
+    "16",
+    "-vt",
+    "16",
+    "-cc"
+  ],
+  "required": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ],
+  "copy": [
+    "export-report.json"
+  ],
+  "copyright": "Colosseum by Sulo456 (https://github.com/Sulo456), CC BY 4.0; converted to glTF and compressed with gltfpack by AssetANT"
+}

@@ -42,7 +42,7 @@ does the same for the family's machine-learning models.
 | `Colosseum` | The Roman Colosseum with arena show and surroundings, a Blender scene with MaterialCraft textures | CC BY 4.0 | 73.0 MiB | 302.9 MiB | `Colosseum-v1` |
 | `Colosseum-gltf` | `Colosseum` as glTF 2.0 with baked tiling textures, for real-time renderers | CC BY 4.0 | 117.3 MiB | 275.1 MiB | `Colosseum-gltf-v1` |
 | `Colosseum-ktx2` | `Colosseum-gltf` with UASTC KTX2 textures, which GPUs sample as BC7, ETC2 or ASTC blocks | CC BY 4.0 | 118.3 MiB | 276.3 MiB | `Colosseum-ktx2-v1` |
-| `Colosseum-web` | A lighter glTF `Colosseum` for web browsers | CC BY 4.0 | 17.5 MiB | 58.4 MiB | `Colosseum-web-v1` |
+| `Colosseum-web` | A lighter glTF `Colosseum` for web browsers, its meshes compressed by gltfpack | CC BY 4.0 | 15.1 MiB | 24.0 MiB | `Colosseum-web-v2` |
 | `CornellBox` | Eight Cornell Box scenes | CC BY 3.0 | 0.1 MiB | 1.1 MiB | `CornellBox-v1` |
 | `crytek-sponza` | Crytek's Sponza atrium, textured | CC BY 3.0 | 27.7 MiB | 47.2 MiB | `crytek-sponza-v1` |
 | `Dinosaurs` | Two dinosaur skeletons on a ground plane | unknown | 3.8 MiB | 26.0 MiB | `Dinosaurs-v1` |
