@@ -1,7 +1,7 @@
 # Assets: the layout, an archive, and how one is released
 
-The [README](../README.md) lists the assets and their licenses; this page packs, releases, adds
-and uses them. Why scenes live outside the code, and the lock every consumer keeps, is the family's
+The [README](../README.md) lists the assets. This page holds their sizes and license terms, and
+packs, releases, adds and uses them. Why scenes live outside the code, and the lock every consumer keeps, is the family's
 contract, in ANTfrastructure's
 [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md).
 
@@ -31,6 +31,41 @@ contract, in ANTfrastructure's
 
 Initialize `third_party/ANTfrastructure` before running `scripts/check.sh` in a fresh checkout;
 the CI check initializes it through the shared host-preparation action.
+
+## Licenses and sizes
+
+Each `asset.json` says how its license was established.
+
+- `Ajax`, `Dinosaurs` and `Pillum` are `unknown`: no license or credit came with them. Settle each
+  before relying on it.
+- `Sulo` is published with Sulo456's permission and carries no open license. Reuse beyond the
+  Kataglyphis projects needs his consent.
+- `sibenik` is non-commercial. The three Stanford scans may not be used commercially without
+  Stanford's permission.
+- The `Colosseum` assets and the sky are release-only: their releases are the only copy of their
+  files ([conversions](#converting-a-blender-scene-to-gltf)).
+
+| Asset | Archive | Unpacked |
+| --- | --- | --- |
+| `Ajax` | 1.2 MiB | 4.1 MiB |
+| `bmw` | 2.8 MiB | 29.0 MiB |
+| `buddha` | 13.9 MiB | 86.7 MiB |
+| `bunny` | 1.5 MiB | 12.8 MiB |
+| `Colosseum` | 73.0 MiB | 302.9 MiB |
+| `Colosseum-gltf` | 117.3 MiB | 275.1 MiB |
+| `Colosseum-ktx2` | 118.3 MiB | 276.3 MiB |
+| `Colosseum-web` | 15.1 MiB | 24.0 MiB |
+| `CornellBox` | 0.1 MiB | 1.1 MiB |
+| `crytek-sponza` | 27.7 MiB | 47.2 MiB |
+| `Dinosaurs` | 3.8 MiB | 26.0 MiB |
+| `JurassicPark` | 0.4 MiB | 1.5 MiB |
+| `kloofendal_43d_clear_puresky` | 0.5 MiB | 0.5 MiB |
+| `mori_knob` | 0.1 MiB | 0.9 MiB |
+| `Pillum` | 0.6 MiB | 0.6 MiB |
+| `sibenik` | 1.5 MiB | 5.9 MiB |
+| `sportsCar` | 2.1 MiB | 15.6 MiB |
+| `StanfordDragon` | 11.1 MiB | 69.0 MiB |
+| `Sulo` | 51.2 MiB | 217.3 MiB |
 
 ## Dependency updates
 

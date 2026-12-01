@@ -21,53 +21,51 @@
 
 [**Releases**](https://github.com/Kataglyphis/AssetANT/releases)
 
-The Kataglyphis family's 3D scenes, kept apart from the code that renders them. Each scene's
-metadata (where it came from, its license and credit, the SHA-256 of its archive) is in git here;
-the files themselves are a GitHub release asset, one `<name>.tar.xz` per release. A consumer pins
-each archive's URL and SHA-256 in a lock file and fetches it at build time, so no scene sits in its
-working tree. [BeschleunigerBallett](https://github.com/Kataglyphis/BeschleunigerBallett) is the
-first: it tracked these 14 scenes (518 MiB of its 633 MiB) until 2026-10-17, and the family's
-history rewrite of that day took them out of its history too, so these releases are their only copy
-([docs/assets.md](docs/assets.md#the-first-14-are-not-repacked)). [ModelANT](https://github.com/Kataglyphis/ModelANT)
+The Kataglyphis family's 3D scenes, kept apart from the code that renders them. Git holds each
+scene's metadata: its origin, license, credit and archive SHA-256. The files are a GitHub release
+asset, one `<name>.tar.xz` per release. A consumer pins each archive in a lock file and fetches it
+at build time. [BeschleunigerBallett](https://github.com/Kataglyphis/BeschleunigerBallett) is the
+first, and these releases are the only copy of its old scenes
+([why](docs/assets.md#the-first-14-are-not-repacked)). [ModelANT](https://github.com/Kataglyphis/ModelANT)
 does the same for the family's machine-learning models.
 
 ## Highlights
 
-- **One release per asset version**, tag `<name>-v<N>`: a consumer's lock moves one line when one asset changes.
-- **Reproducible archives**: sorted entries, mtime 0, owner 0, `xz -9` on one thread; Debian 13 and Ubuntu 26.04 pack the same hashes.
-- **Never replaced**: a changed asset is a new version, and `release.yml` checks a published release instead of overwriting it.
+- **One release per asset version**, tag `<name>-v<N>`: one changed asset moves one lock line.
+- **Reproducible archives**: sorted entries, mtime 0, owner 0, `xz -9` on one thread ([details](docs/assets.md#an-archive)).
+- **Never replaced**: a changed asset is a new version, and `release.yml` checks a published release.
 - **The credit travels with the files**: every archive carries `ATTRIBUTION.txt`, written from its `asset.json`.
 - **No license is guessed**: what was not found is `unknown`, and `notes` says how each one was established.
-- **Checked on every push**: `scripts/check.sh` validates every `asset.json` and the Bash spec contract in the family image; ANTfrastructure's lint workflow checks every tracked shell script and rejects duplicated blocks.
+- **Checked on every push**: `scripts/check.sh` validates every `asset.json`; the hub's lint gates check the scripts.
 
 ## The assets
 
-| Asset | What | License | Archive | Unpacked | Release |
-| --- | --- | --- | --- | --- | --- |
-| `Ajax` | Bust of Ajax, a 60,000-triangle scan | unknown | 1.2 MiB | 4.1 MiB | `Ajax-v1` |
-| `bmw` | Mike Pan's BMW, cleaned up by Morgan McGuire | CC0 1.0 | 2.8 MiB | 29.0 MiB | `bmw-v1` |
-| `buddha` | Stanford's Happy Buddha scan | Stanford 3D Scanning Repository | 13.9 MiB | 86.7 MiB | `buddha-v1` |
-| `bunny` | Stanford bunny scan | Stanford 3D Scanning Repository | 1.5 MiB | 12.8 MiB | `bunny-v1` |
-| `Colosseum` | The Roman Colosseum with arena show and surroundings, a Blender scene with MaterialCraft textures | CC BY 4.0 | 73.0 MiB | 302.9 MiB | `Colosseum-v1` |
-| `Colosseum-gltf` | `Colosseum` as glTF 2.0 with baked tiling textures, for real-time renderers | CC BY 4.0 | 117.3 MiB | 275.1 MiB | `Colosseum-gltf-v1` |
-| `Colosseum-ktx2` | `Colosseum-gltf` with UASTC KTX2 textures, which GPUs sample as BC7, ETC2 or ASTC blocks | CC BY 4.0 | 118.3 MiB | 276.3 MiB | `Colosseum-ktx2-v1` |
-| `Colosseum-web` | A lighter glTF `Colosseum` for web browsers, its meshes compressed by gltfpack | CC BY 4.0 | 15.1 MiB | 24.0 MiB | `Colosseum-web-v2` |
-| `CornellBox` | Eight Cornell Box scenes | CC BY 3.0 | 0.1 MiB | 1.1 MiB | `CornellBox-v1` |
-| `crytek-sponza` | Crytek's Sponza atrium, textured | CC BY 3.0 | 27.7 MiB | 47.2 MiB | `crytek-sponza-v1` |
-| `Dinosaurs` | Two dinosaur skeletons on a ground plane | unknown | 3.8 MiB | 26.0 MiB | `Dinosaurs-v1` |
-| `JurassicPark` | A mosquito in amber | CC BY 4.0 | 0.4 MiB | 1.5 MiB | `JurassicPark-v2` |
-| `kloofendal_43d_clear_puresky` | A clear midday sky as six cube faces, from Greg Zaal's Poly Haven HDRI | CC0 1.0 | 0.5 MiB | 0.5 MiB | `kloofendal_43d_clear_puresky-v1` |
-| `mori_knob` | Yasutoshi Mori's material test orb | CC BY 4.0 | 0.1 MiB | 0.9 MiB | `mori_knob-v1` |
-| `Pillum` | Small textured scene 'PilumPainting' | unknown | 0.6 MiB | 0.6 MiB | `Pillum-v1` |
-| `sibenik` | Sibenik cathedral interior, textured | CC BY-NC | 1.5 MiB | 5.9 MiB | `sibenik-v1` |
-| `sportsCar` | Yasutoshi Mori's sports car | CC BY 4.0 | 2.1 MiB | 15.6 MiB | `sportsCar-v1` |
-| `StanfordDragon` | Stanford's Chinese dragon scan | Stanford 3D Scanning Repository | 11.1 MiB | 69.0 MiB | `StanfordDragon-v1` |
-| `Sulo` | A grandfather clock, a wine glass and a sword, with their Blender source | by [Sulo456](https://github.com/Sulo456), with his permission | 51.2 MiB | 217.3 MiB | `Sulo-v1` |
+| Asset | What | License | Release |
+| --- | --- | --- | --- |
+| `Ajax` | Bust of Ajax, a 60,000-triangle scan | unknown | `Ajax-v1` |
+| `bmw` | Mike Pan's BMW, cleaned up by Morgan McGuire | CC0 1.0 | `bmw-v1` |
+| `buddha` | Stanford's Happy Buddha scan | Stanford 3D Scanning Repository | `buddha-v1` |
+| `bunny` | Stanford bunny scan | Stanford 3D Scanning Repository | `bunny-v1` |
+| `Colosseum` | The Roman Colosseum with arena show and surroundings, a Blender scene with MaterialCraft textures | CC BY 4.0 | `Colosseum-v1` |
+| `Colosseum-gltf` | `Colosseum` as glTF 2.0 with baked tiling textures, for real-time renderers | CC BY 4.0 | `Colosseum-gltf-v1` |
+| `Colosseum-ktx2` | `Colosseum-gltf` with UASTC KTX2 textures, which GPUs sample as BC7, ETC2 or ASTC blocks | CC BY 4.0 | `Colosseum-ktx2-v1` |
+| `Colosseum-web` | A lighter glTF `Colosseum` for web browsers, its meshes compressed by gltfpack | CC BY 4.0 | `Colosseum-web-v2` |
+| `CornellBox` | Eight Cornell Box scenes | CC BY 3.0 | `CornellBox-v1` |
+| `crytek-sponza` | Crytek's Sponza atrium, textured | CC BY 3.0 | `crytek-sponza-v1` |
+| `Dinosaurs` | Two dinosaur skeletons on a ground plane | unknown | `Dinosaurs-v1` |
+| `JurassicPark` | A mosquito in amber | CC BY 4.0 | `JurassicPark-v2` |
+| `kloofendal_43d_clear_puresky` | A clear midday sky as six cube faces, from Greg Zaal's Poly Haven HDRI | CC0 1.0 | `kloofendal_43d_clear_puresky-v1` |
+| `mori_knob` | Yasutoshi Mori's material test orb | CC BY 4.0 | `mori_knob-v1` |
+| `Pillum` | Small textured scene 'PilumPainting' | unknown | `Pillum-v1` |
+| `sibenik` | Sibenik cathedral interior, textured | CC BY-NC | `sibenik-v1` |
+| `sportsCar` | Yasutoshi Mori's sports car | CC BY 4.0 | `sportsCar-v1` |
+| `StanfordDragon` | Stanford's Chinese dragon scan | Stanford 3D Scanning Repository | `StanfordDragon-v1` |
+| `Sulo` | A grandfather clock, a wine glass and a sword, with their Blender source | Sulo456's permission | `Sulo-v1` |
 
-Each `assets/<name>/asset.json` says how its license was established. **Three are `unknown`**
-(`Ajax`, `Dinosaurs`, `Pillum`): no license or credit came with them; settle each before relying on it.
-`Sulo` is published with Sulo456's permission (2026-10-17) and carries no open license, so reuse beyond
-the Kataglyphis projects needs his consent. `sibenik` is non-commercial, and the three Stanford scans may not be used commercially without Stanford's permission. The `Colosseum` assets and the sky are release-only: their releases are the only copy of their files ([conversions](docs/assets.md#converting-a-blender-scene-to-gltf)).
+Sizes, and the terms behind each license: [docs/assets.md](docs/assets.md#licenses-and-sizes).
+Three are `unknown` (`Ajax`, `Dinosaurs`, `Pillum`): settle each before relying on it. `Sulo`, by
+[Sulo456](https://github.com/Sulo456), needs his consent for reuse outside the Kataglyphis projects.
+`sibenik` and the three Stanford scans are not for commercial use.
 
 ## Quick start
 
@@ -80,30 +78,27 @@ docker run --rm -v "$PWD:/workspace" -w /workspace \
   ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest bash scripts/check.sh
 ```
 
-A consumer does not clone this: it pins each archive's URL and SHA-256 in a lock and fetches it
-at build time, as [docs/assets.md](docs/assets.md#using-an-asset) shows.
-
-To refresh this repo's tool, workflow and submodule dependencies, run `bash scripts/renovate-local.sh --apply`
-from Linux or WSL; [docs/assets.md](docs/assets.md#dependency-updates) has the details.
+A consumer does not clone this: it pins each archive in a lock, as
+[docs/assets.md](docs/assets.md#using-an-asset) shows.
 
 ## Documentation
 
 | Topic | Read |
 | --- | --- |
 | What each file here does | [docs/assets.md](docs/assets.md#layout) |
-| Updating dependencies | [docs/assets.md](docs/assets.md#dependency-updates) |
+| Updating dependencies (`scripts/renovate-local.sh`) | [docs/assets.md](docs/assets.md#dependency-updates) |
 | What an archive holds, and why its bytes are reproducible | [docs/assets.md](docs/assets.md#an-archive) |
 | Why the first 14 archives cannot be repacked | [docs/assets.md](docs/assets.md#the-first-14-are-not-repacked) |
-| Releasing an asset | [docs/assets.md](docs/assets.md#releasing) |
-| Adding or changing an asset; code reuse rules | [docs/assets.md](docs/assets.md#adding-or-changing-an-asset), [AGENTS.md](AGENTS.md) |
+| Releasing, adding or changing an asset | [docs/assets.md](docs/assets.md#releasing), [AGENTS.md](AGENTS.md) |
 | Using an asset in a consumer | [docs/assets.md](docs/assets.md#using-an-asset) |
-| Why scenes live outside the code, and the lock every consumer keeps | [ANTfrastructure: `data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
-| CI quality reports, strict duplication checks, Ruff/ty and refactor previews | [Shared quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
+| Why scenes live outside the code | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
+| Quality reports, Ruff, ty | [`code-quality-tooling.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
 | Changes | [CHANGELOG.md](CHANGELOG.md) |
 
 ## Contributing and contact
 
-AssetANT is one of the [Kataglyphis repositories](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/repository-family.md),
+AssetANT is one of the
+[Kataglyphis repositories](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/repository-family.md),
 which share one way to contribute and one contact. Licence: the scripts and metadata are MIT,
 see [LICENSE](LICENSE). Every asset is under its own license, in the table above, its
 `asset.json` and its archive's `ATTRIBUTION.txt`.
