@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A docs site on GitHub Pages, `kataglyphis.github.io/AssetANT`: `docs.yml` calls the hub's `docs-pages.yml`
+  with `builder: markdown`, which renders the README and every Markdown page in the family theme.
+  The README links it and has its badge; `.docs-markdown/`, the local build, is ignored.
 - `AGENTS.md` takes the family template's six sections, as the code repositories' do, and the hub's
   `agents-drift` gate is on; `quality-report.toml` names the README as the docs index. Its word census
   row rises from 172 to 334, the owner-directed exception for the template. `BACKLOG.md` joins the layout.
