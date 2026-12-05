@@ -3,9 +3,8 @@
 Rules for agents and contributors, in the
 [family template](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/repository-family.md).
 
-Reuse first. Before adding a Bash or PowerShell helper, script or CI step, search this repository and
-its submodules. Call or extend the canonical ANTfrastructure implementation and pass AssetANT's values
-as arguments ([the adoption rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/adopting-in-a-new-project.md#reuse-before-adding-functionality)).
+Reuse first. Extend the hub's helper, script or CI step; do not add one
+([the adoption rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/adopting-in-a-new-project.md#reuse-before-adding-functionality)).
 
 ## 1. What this project is
 
@@ -49,6 +48,7 @@ bash third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh "$(pwd)" --ratc
 | `check.yml`, `release.yml` | `check.sh`; a `<name>-v<N>` tag released |
 | `lint-gates.yml`, `mutation-gates.yml`, `python-static.yml`, `python-refactor.yml` | Hub gates |
 | `code-quality-report.yml`, `submodule-pins.yml`, `renovate-entrypoint.yml` | Hub reports |
+| `docs.yml` | The site (hub `docs-pages.yml`) |
 
 ## 6. Docs owned by this repo
 
@@ -56,5 +56,6 @@ bash third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh "$(pwd)" --ratc
 | --- | --- |
 | `README.md`, `docs/assets.md` | The front page; everything else |
 | `BACKLOG.md`, `CHANGELOG.md` | Open work; what changed |
+| [The site](https://kataglyphis.github.io/AssetANT/) | Built from these |
 
 A behaviour change updates these in the same commit.
