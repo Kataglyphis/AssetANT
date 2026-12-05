@@ -1,22 +1,60 @@
-# AssetANT — agent rules
+# AGENTS.md — AssetANT
 
-## Reuse first
+Rules for agents and contributors, in the
+[family template](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/repository-family.md).
 
-Before adding a Bash or PowerShell helper, script, or CI step, search this repository and its
-submodules for an implementation. Call or extend the canonical ANTfrastructure implementation
-when it exists, and pass AssetANT-specific values from this repository. Follow the
-[family adoption rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/adopting-in-a-new-project.md#reuse-before-adding-functionality).
+Reuse first. Before adding a Bash or PowerShell helper, script or CI step, search this repository and
+its submodules. Call or extend the canonical ANTfrastructure implementation and pass AssetANT's values
+as arguments ([the adoption rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/adopting-in-a-new-project.md#reuse-before-adding-functionality)).
 
-## Asset releases
+## 1. What this project is
 
-`assets/<name>/asset.json` pins the source commit and the exact release archive hash. Changing
-either requires fetching the pinned source, packing the archive, and verifying the new bytes;
-Renovate cannot infer them. The first 14 archives cannot be rebuilt from the rewritten source
-history, and a published release must never be replaced. See [docs/assets.md](docs/assets.md).
-When `prior-release.lock` is present, reuse the hub's checksum-verified extractor and preserve
-the old payload; package tracked `licenses/` and fail on destination conflicts.
+| Path | What lives there |
+| --- | --- |
+| `assets/<name>/asset.json` | One asset: source, licence, credit, archive SHA-256 |
+| `scripts/` | `check.sh`, `pack.sh`, `fetch-source.sh`, `release-files.sh`; converters; `tests/` |
+| `third_party/ANTfrastructure/` | The hub |
 
-`bash scripts/check.sh` runs metadata, Python and Bash regression tests in the family Linux image
-after `third_party/ANTfrastructure` is initialized. The shared lint workflow checks tracked shell
-scripts and rejects duplicated code on every push and pull request. Update the README, docs and
-CHANGELOG with behavior changes.
+## 2. What ANTfrastructure owns — links only
+
+| Topic | Where |
+| --- | --- |
+| Every topic, by owning page | [`INDEX.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/INDEX.md) |
+| Data repositories | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
+
+## 3. Critical invariant: submodule pins
+
+Scripts are supported only at the recorded `third_party/ANTfrastructure` gitlink;
+`git submodule update --init` restores it and `submodule-pins.yml` checks it.
+
+## 4. Pitfalls specific to this project
+
+`assets/<name>/asset.json` pins the source commit and the exact archive hash. Changing either needs
+the pinned source fetched, the archive packed and the new bytes verified; Renovate cannot infer them.
+The first 14 archives cannot be rebuilt from the rewritten source history, and a published release
+is never replaced ([why](docs/assets.md#the-first-14-are-not-repacked)). With `prior-release.lock`,
+reuse the hub's checksum-verified extractor and keep the old payload; pack tracked `licenses/` and
+fail on destination conflicts.
+
+## 5. Build, run, test
+
+```bash
+git submodule update --init
+bash scripts/check.sh   # in the family image
+bash third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh "$(pwd)" --ratchets --agents-drift
+```
+
+| Workflow | What it runs |
+| --- | --- |
+| `check.yml`, `release.yml` | `check.sh`; a `<name>-v<N>` tag released |
+| `lint-gates.yml`, `mutation-gates.yml`, `python-static.yml`, `python-refactor.yml` | Hub gates |
+| `code-quality-report.yml`, `submodule-pins.yml`, `renovate-entrypoint.yml` | Hub reports |
+
+## 6. Docs owned by this repo
+
+| Doc | Holds |
+| --- | --- |
+| `README.md`, `docs/assets.md` | The front page; everything else |
+| `BACKLOG.md`, `CHANGELOG.md` | Open work; what changed |
+
+A behaviour change updates these in the same commit.
