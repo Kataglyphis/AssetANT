@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `AGENTS.md` takes the family template's six sections, as the code repositories' do, and the hub's
+  `agents-drift` gate is on; `quality-report.toml` names the README as the docs index. Its word census
+  row rises from 172 to 334, the owner-directed exception for the template. `BACKLOG.md` joins the layout.
 - Add `Colosseum-web` v2, v1's GLB with its meshes compressed by gltfpack 1.3 (`EXT_meshopt_compression`, positions
   and UVs as floats with 17-bit mantissas, 8-bit normals), and `scripts/meshopt/gltfpack_glb.py`, which builds
   gltfpack from meshoptimizer's source release, restores the copyright gltfpack drops and refuses an output whose
