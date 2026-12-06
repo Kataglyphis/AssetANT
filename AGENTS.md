@@ -37,6 +37,8 @@ fail on destination conflicts.
 
 ## 5. Build, run, test
 
+Prefer local runs: [how](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/consumer-image-contract.md#run-it-locally-first).
+
 ```bash
 git submodule update --init
 bash scripts/check.sh   # in the family image
