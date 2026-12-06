@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validates every assets/<name>/asset.json, and that docs/assets.md's table lists each asset."""
+"""Validates every assets/<name>/asset.json, and that the table under docs/assets.md § The assets lists each asset."""
 import json
 import pathlib
 import re
