@@ -35,37 +35,8 @@ does the same for the family's machine-learning models.
 - **Reproducible archives**: sorted entries, mtime 0, owner 0, `xz -9` on one thread ([details](docs/assets.md#an-archive)).
 - **Never replaced**: a changed asset is a new version, and `release.yml` checks a published release.
 - **The credit travels with the files**: every archive carries `ATTRIBUTION.txt`, written from its `asset.json`.
-- **No license is guessed**: what was not found is `unknown`, and `notes` says how each one was established.
+- **No license is guessed**: what was not found is `unknown`. `notes` says how each one was established.
 - **Checked on every push**: `scripts/check.sh` validates every `asset.json`; the hub's lint gates check the scripts.
-
-## The assets
-
-| Asset | What | License | Release |
-| --- | --- | --- | --- |
-| `Ajax` | Bust of Ajax, a 60,000-triangle scan | unknown | `Ajax-v1` |
-| `bmw` | Mike Pan's BMW, cleaned up by Morgan McGuire | CC0 1.0 | `bmw-v1` |
-| `buddha` | Stanford's Happy Buddha scan | Stanford 3D Scanning Repository | `buddha-v1` |
-| `bunny` | Stanford bunny scan | Stanford 3D Scanning Repository | `bunny-v1` |
-| `Colosseum` | The Roman Colosseum with arena show and surroundings, a Blender scene with MaterialCraft textures | CC BY 4.0 | `Colosseum-v1` |
-| `Colosseum-gltf` | `Colosseum` as glTF 2.0 with baked tiling textures, for real-time renderers | CC BY 4.0 | `Colosseum-gltf-v1` |
-| `Colosseum-ktx2` | `Colosseum-gltf` with UASTC KTX2 textures, which GPUs sample as BC7, ETC2 or ASTC blocks | CC BY 4.0 | `Colosseum-ktx2-v1` |
-| `Colosseum-web` | A lighter glTF `Colosseum` for web browsers, its meshes compressed by gltfpack | CC BY 4.0 | `Colosseum-web-v2` |
-| `CornellBox` | Eight Cornell Box scenes | CC BY 3.0 | `CornellBox-v1` |
-| `crytek-sponza` | Crytek's Sponza atrium, textured | CC BY 3.0 | `crytek-sponza-v1` |
-| `Dinosaurs` | Two dinosaur skeletons on a ground plane | unknown | `Dinosaurs-v1` |
-| `JurassicPark` | A mosquito in amber | CC BY 4.0 | `JurassicPark-v2` |
-| `kloofendal_43d_clear_puresky` | A clear midday sky as six cube faces, from Greg Zaal's Poly Haven HDRI | CC0 1.0 | `kloofendal_43d_clear_puresky-v1` |
-| `mori_knob` | Yasutoshi Mori's material test orb | CC BY 4.0 | `mori_knob-v1` |
-| `Pillum` | Small textured scene 'PilumPainting' | unknown | `Pillum-v1` |
-| `sibenik` | Sibenik cathedral interior, textured | CC BY-NC | `sibenik-v1` |
-| `sportsCar` | Yasutoshi Mori's sports car | CC BY 4.0 | `sportsCar-v1` |
-| `StanfordDragon` | Stanford's Chinese dragon scan | Stanford 3D Scanning Repository | `StanfordDragon-v1` |
-| `Sulo` | A grandfather clock, a wine glass and a sword, with their Blender source | Sulo456's permission | `Sulo-v1` |
-
-Sizes, and the terms behind each license: [docs/assets.md](docs/assets.md#licenses-and-sizes).
-Three are `unknown` (`Ajax`, `Dinosaurs`, `Pillum`): settle each before relying on it. `Sulo`, by
-[Sulo456](https://github.com/Sulo456), needs his consent for reuse outside the Kataglyphis projects.
-`sibenik` and the three Stanford scans are not for commercial use.
 
 ## Quick start
 
@@ -73,7 +44,7 @@ Three are `unknown` (`Ajax`, `Dinosaurs`, `Pillum`): settle each before relying 
 git clone --branch develop https://github.com/Kataglyphis/AssetANT.git
 cd AssetANT
 git submodule update --init third_party/ANTfrastructure
-# Every asset.json is complete and the table above lists it, on the family image's pinned CPython.
+# Every asset.json is complete and docs/assets.md lists it, on the family image's pinned CPython.
 docker run --rm -v "$PWD:/workspace" -w /workspace \
   ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest bash scripts/check.sh
 ```
@@ -85,6 +56,7 @@ A consumer does not clone this: it pins each archive in a lock, as
 
 | Topic | Read |
 | --- | --- |
+| The assets, their licenses and releases | [docs/assets.md](docs/assets.md#the-assets) |
 | What each file here does | [docs/assets.md](docs/assets.md#layout) |
 | Updating dependencies (`scripts/renovate-local.sh`) | [docs/assets.md](docs/assets.md#dependency-updates) |
 | What an archive holds, and why its bytes are reproducible | [docs/assets.md](docs/assets.md#an-archive) |
@@ -103,5 +75,5 @@ A consumer does not clone this: it pins each archive in a lock, as
 AssetANT is one of the
 [Kataglyphis repositories](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/repository-family.md),
 which share one way to contribute and one contact. Licence: the scripts and metadata are MIT,
-see [LICENSE](LICENSE). Every asset is under its own license, in the table above, its
+see [LICENSE](LICENSE). Every asset is under its own license: see [the assets](docs/assets.md#the-assets), its
 `asset.json` and its archive's `ATTRIBUTION.txt`.

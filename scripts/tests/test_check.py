@@ -58,7 +58,7 @@ class AssetValidationTests(unittest.TestCase):
         self.assertEqual(
             ["source.path must be Resources/.../example",
              "unpacked must hold positive files and bytes (scripts/pack.sh --record writes them)",
-             "is missing from the README's asset table"],
+             "is missing from the asset table in docs/assets.md"],
             self.validate(readme="no asset table"),
         )
 
