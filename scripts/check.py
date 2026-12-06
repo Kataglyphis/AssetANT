@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validates every assets/<name>/asset.json, and that the README's table lists each asset."""
+"""Validates every assets/<name>/asset.json, and that docs/assets.md's table lists each asset."""
 import json
 import pathlib
 import re
@@ -87,12 +87,12 @@ def problems(directory: pathlib.Path, readme: str) -> list[str]:
     found.extend(source_problems(doc["source"], doc["name"]))
     found.extend(unpacked_problems(doc["unpacked"]))
     if f"| `{doc['name']}` |" not in readme:
-        found.append("is missing from the README's asset table")
+        found.append("is missing from the asset table in docs/assets.md")
     return found
 
 
 def main() -> int:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "docs/assets.md").read_text(encoding="utf-8")
     directories = sorted(p for p in (ROOT / "assets").iterdir() if p.is_dir())
     if not directories:
         print("no assets/<name> directories: nothing checked is a failure, not a pass")

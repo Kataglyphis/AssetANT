@@ -24,13 +24,42 @@ contract, in ANTfrastructure's
 | `scripts/ktx2/gltf_to_ktx2.py` | A glTF's images as UASTC KTX2 with mip chains and Zstandard, named by `KHR_texture_basisu` alone ([below](#converting-gltf-textures-to-ktx2)) |
 | `assets/<name>/gltfpack.json`, `source.lock`, `encoder.lock` | Optional: the options and the two hub data locks (the source GLB's archive, meshoptimizer's source release) `scripts/meshopt/gltfpack_glb.py` compressed the asset with |
 | `scripts/meshopt/gltfpack_glb.py` | A binary glTF's meshes compressed by gltfpack (`EXT_meshopt_compression`), checked against its source ([below](#compressing-a-glbs-meshes-with-gltfpack)) |
-| `scripts/check.py` | Validates every `asset.json` and that the README's asset table lists it |
+| `scripts/check.py` | Validates every `asset.json` and that the table under [The assets](#the-assets) lists it |
 | `scripts/check.sh` | The push check (`check.yml`): `check.py`, Python tests and the asset-spec fixture/mutation suite on the family image's pinned CPython; ANTfrastructure's `ci_image_python_require` rejects a host interpreter |
 | `.github/workflows/lint-gates.yml` | ANTfrastructure's pinned ShellCheck, warning ratchet and strict duplication gate over tracked code on every push and pull request |
 | `.github/workflows/release.yml` | A tag `<name>-v<N>` packs that asset from its pinned source and publishes the release |
 
 Initialize `third_party/ANTfrastructure` before running `scripts/check.sh` in a fresh checkout;
 the CI check initializes it through the shared host-preparation action.
+
+## The assets
+
+| Asset | What | License | Release |
+| --- | --- | --- | --- |
+| `Ajax` | Bust of Ajax, a 60,000-triangle scan | unknown | `Ajax-v1` |
+| `bmw` | Mike Pan's BMW, cleaned up by Morgan McGuire | CC0 1.0 | `bmw-v1` |
+| `buddha` | Stanford's Happy Buddha scan | Stanford 3D Scanning Repository | `buddha-v1` |
+| `bunny` | Stanford bunny scan | Stanford 3D Scanning Repository | `bunny-v1` |
+| `Colosseum` | The Roman Colosseum with arena show and surroundings, a Blender scene with MaterialCraft textures | CC BY 4.0 | `Colosseum-v1` |
+| `Colosseum-gltf` | `Colosseum` as glTF 2.0 with baked tiling textures, for real-time renderers | CC BY 4.0 | `Colosseum-gltf-v1` |
+| `Colosseum-ktx2` | `Colosseum-gltf` with UASTC KTX2 textures, which GPUs sample as BC7, ETC2 or ASTC blocks | CC BY 4.0 | `Colosseum-ktx2-v1` |
+| `Colosseum-web` | A lighter glTF `Colosseum` for web browsers, its meshes compressed by gltfpack | CC BY 4.0 | `Colosseum-web-v2` |
+| `CornellBox` | Eight Cornell Box scenes | CC BY 3.0 | `CornellBox-v1` |
+| `crytek-sponza` | Crytek's Sponza atrium, textured | CC BY 3.0 | `crytek-sponza-v1` |
+| `Dinosaurs` | Two dinosaur skeletons on a ground plane | unknown | `Dinosaurs-v1` |
+| `JurassicPark` | A mosquito in amber | CC BY 4.0 | `JurassicPark-v2` |
+| `kloofendal_43d_clear_puresky` | A clear midday sky as six cube faces, from Greg Zaal's Poly Haven HDRI | CC0 1.0 | `kloofendal_43d_clear_puresky-v1` |
+| `mori_knob` | Yasutoshi Mori's material test orb | CC BY 4.0 | `mori_knob-v1` |
+| `Pillum` | Small textured scene 'PilumPainting' | unknown | `Pillum-v1` |
+| `sibenik` | Sibenik cathedral interior, textured | CC BY-NC | `sibenik-v1` |
+| `sportsCar` | Yasutoshi Mori's sports car | CC BY 4.0 | `sportsCar-v1` |
+| `StanfordDragon` | Stanford's Chinese dragon scan | Stanford 3D Scanning Repository | `StanfordDragon-v1` |
+| `Sulo` | A grandfather clock, a wine glass and a sword, with their Blender source | Sulo456's permission | `Sulo-v1` |
+
+Sizes, and the terms behind each license: [Licenses and sizes](#licenses-and-sizes).
+Three are `unknown` (`Ajax`, `Dinosaurs`, `Pillum`): settle each before relying on it. `Sulo`, by
+[Sulo456](https://github.com/Sulo456), needs his consent for reuse outside the Kataglyphis projects.
+`sibenik` and the three Stanford scans are not for commercial use.
 
 ## Licenses and sizes
 
@@ -145,7 +174,7 @@ gh release create <name>-v<N> dist/<name>-v<N>/* --title <name>-v<N> --notes-fil
    otherwise, never a guess; `notes` says how it was established.
 3. `pack.sh --record`, then release it as above. A changed asset is `version` + 1 and a new tag; a
    published archive is never replaced, because every consumer's lock pins its hash.
-4. Add it to the README's asset table; `check.py` fails until it is there.
+4. Add it to the table under [The assets](#the-assets); `check.py` fails until it is there.
 
 ## Converting a Blender scene to glTF
 
