@@ -10,7 +10,7 @@
 
 <!-- readme-badges:start -->
 <table align="center">
-<tr><td align="right"><b>Build</b></td><td><a href="https://github.com/Kataglyphis/AssetANT/actions/workflows/check.yml"><img alt="Check" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/AssetANT/check.yml?branch=develop&amp;label=Check&amp;style=flat-square"></a></td></tr>
+<tr><td align="right"><b>Build</b></td><td><a href="https://github.com/Kataglyphis/AssetANT/actions/workflows/docs.yml"><img alt="Docs" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/AssetANT/docs.yml?branch=develop&amp;label=Docs&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/AssetANT/actions/workflows/check.yml"><img alt="Check" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/AssetANT/check.yml?branch=develop&amp;label=Check&amp;style=flat-square"></a></td></tr>
 <tr><td align="right"><b>Release</b></td><td><a href="https://github.com/Kataglyphis/AssetANT/actions/workflows/release.yml"><img alt="Release" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/AssetANT/release.yml?branch=develop&amp;label=Release&amp;style=flat-square"></a></td></tr>
 <tr><td align="right"><b>Quality</b></td><td><a href="https://github.com/Kataglyphis/AssetANT/actions/workflows/submodule-pins.yml"><img alt="Submodule pins" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/AssetANT/submodule-pins.yml?branch=develop&amp;label=Submodule%20pins&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/AssetANT/actions/workflows/code-quality-report.yml"><img alt="Code quality" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/AssetANT/code-quality-report.yml?branch=develop&amp;label=Code%20quality&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/AssetANT/actions/workflows/mutation-gates.yml"><img alt="Mutation gates" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/AssetANT/mutation-gates.yml?branch=develop&amp;label=Mutation%20gates&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/AssetANT/actions/workflows/python-static.yml"><img alt="Python static" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/AssetANT/python-static.yml?branch=develop&amp;label=Python%20static&amp;style=flat-square"></a> <a href="https://github.com/Kataglyphis/AssetANT/actions/workflows/lint-gates.yml"><img alt="Quality gates" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/AssetANT/lint-gates.yml?branch=develop&amp;label=Quality%20gates&amp;style=flat-square"></a></td></tr>
 <tr><td align="right"><b>Security</b></td><td><a href="https://github.com/Kataglyphis/AssetANT/actions/workflows/renovate-entrypoint.yml"><img alt="Renovate" src="https://img.shields.io/github/actions/workflow/status/Kataglyphis/AssetANT/renovate-entrypoint.yml?branch=develop&amp;label=Renovate&amp;style=flat-square"></a></td></tr>
@@ -19,7 +19,7 @@
 </table>
 <!-- readme-badges:end -->
 
-[**Releases**](https://github.com/Kataglyphis/AssetANT/releases)
+[**Docs site**](https://kataglyphis.github.io/AssetANT/) · [Releases](https://github.com/Kataglyphis/AssetANT/releases)
 
 The Kataglyphis family's 3D scenes, kept apart from the code that renders them. Git holds each
 scene's metadata: its origin, license, credit and archive SHA-256. The files are a GitHub release
@@ -93,6 +93,7 @@ A consumer does not clone this: it pins each archive in a lock, as
 | Using an asset in a consumer | [docs/assets.md](docs/assets.md#using-an-asset) |
 | Why scenes live outside the code | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
 | Quality reports, Ruff, ty | [`code-quality-tooling.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
+| This README and docs/ as a site | [kataglyphis.github.io/AssetANT](https://kataglyphis.github.io/AssetANT/) |
 | Rules for agents and contributors | [AGENTS.md](AGENTS.md) |
 | Known work | [BACKLOG.md](BACKLOG.md) |
 | Changes | [CHANGELOG.md](CHANGELOG.md) |
