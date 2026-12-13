@@ -1,7 +1,7 @@
 # AGENTS.md — AssetANT
 
 Rules for agents and contributors. The
-[family rules](third_party/ANTfrastructure/AGENTS.md#rules-for-every-family-repository) apply too:
+[family rules](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/AGENTS.md#rules-for-every-family-repository) apply too:
 reuse the hub first, comment only the why, search with `rg`, open pull requests against `develop`.
 
 ## 1. What this project is
@@ -15,8 +15,8 @@ holds `check.sh`, `pack.sh`, `fetch-source.sh`, `release-files.sh`, the converte
 
 ## 2. What ANTfrastructure owns — links only
 
-Which page owns a topic: [`INDEX.md`](third_party/ANTfrastructure/docs/INDEX.md). Data repositories
-and the consumers' lock: [`data-repositories.md`](third_party/ANTfrastructure/docs/data-repositories.md).
+Which page owns a topic: [`INDEX.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/INDEX.md). Data repositories
+and the consumers' lock: [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md).
 
 ## 3. Critical invariant: submodule pins
 
