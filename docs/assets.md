@@ -1,8 +1,7 @@
 # Assets: the layout, an archive, and how one is released
 
-The [README](../README.md) lists the assets. This page holds their sizes and license terms, and
-packs, releases, adds and uses them. Why scenes live outside the code, and the lock every consumer keeps, is the family's
-contract, in ANTfrastructure's
+This page lists the assets with their sizes and license terms, and packs, releases, adds and uses them.
+Why scenes live outside the code, and the lock every consumer keeps:
 [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md).
 
 ## Layout
@@ -16,21 +15,19 @@ contract, in ANTfrastructure's
 | `scripts/fetch-source.sh` | `fetch-source.sh <name> <dir>`: a sparse, blob-less checkout of the commit `source` pins, with only that directory |
 | `scripts/release-files.sh` | `release-files.sh <Resources dir> <name> <out dir>`: a release's files in `<out>/<name>-v<N>/`, its notes in `<out>/<name>-v<N>.md` |
 | `scripts/lib/asset-spec.sh` | One asset-specific path and missing-file verdict shared by fetch, pack and release |
-| `assets/<name>/export-gltf.json` | Optional: the settings `scripts/blender/export_gltf.py` converted the asset with |
+| `assets/<name>/export-gltf.json` | Optional: the glTF export's settings |
 | `scripts/blender/export_gltf.py` | Runs inside Blender: bakes a scene's box-projected and procedural materials into tiling textures and exports glTF 2.0 ([below](#converting-a-blender-scene-to-gltf)) |
-| `assets/<name>/cubemap.json` | Optional: the HDRI (URL and SHA-256) and settings `scripts/cubemap/equirect_to_cubemap.py` converted the asset with |
+| `assets/<name>/cubemap.json` | Optional: the HDRI's URL and SHA-256, and the cube-face settings |
 | `scripts/cubemap/equirect_to_cubemap.py` | Six sRGB PNG cube faces from an equirectangular Radiance HDR ([below](#converting-an-hdri-to-cube-faces)) |
-| `assets/<name>/ktx2.json`, `source.lock`, `encoder.lock` | Optional: the settings and the two hub data locks (the source glTF archive, the KTX-Software builds) `scripts/ktx2/gltf_to_ktx2.py` converted the asset with |
+| `assets/<name>/ktx2.json`, `source.lock`, `encoder.lock` | Optional: the KTX2 conversion's settings, and the hub data locks of its source and encoder |
 | `scripts/ktx2/gltf_to_ktx2.py` | A glTF's images as UASTC KTX2 with mip chains and Zstandard, named by `KHR_texture_basisu` alone ([below](#converting-gltf-textures-to-ktx2)) |
-| `assets/<name>/gltfpack.json`, `source.lock`, `encoder.lock` | Optional: the options and the two hub data locks (the source GLB's archive, meshoptimizer's source release) `scripts/meshopt/gltfpack_glb.py` compressed the asset with |
+| `assets/<name>/gltfpack.json`, `source.lock`, `encoder.lock` | Optional: the gltfpack options, and the hub data locks of its source GLB and meshoptimizer |
 | `scripts/meshopt/gltfpack_glb.py` | A binary glTF's meshes compressed by gltfpack (`EXT_meshopt_compression`), checked against its source ([below](#compressing-a-glbs-meshes-with-gltfpack)) |
 | `scripts/check.py` | Validates every `asset.json` and that the table under [The assets](#the-assets) lists it |
-| `scripts/check.sh` | The push check (`check.yml`): `check.py`, Python tests and the asset-spec fixture/mutation suite on the family image's pinned CPython; ANTfrastructure's `ci_image_python_require` rejects a host interpreter |
-| `.github/workflows/lint-gates.yml` | ANTfrastructure's pinned ShellCheck, warning ratchet and strict duplication gate over tracked code on every push and pull request |
+| `scripts/check.sh` | The push check (`check.yml`): `check.py`, the Python tests and the asset-spec suite, on the family image's CPython only |
 | `.github/workflows/release.yml` | A tag `<name>-v<N>` packs that asset from its pinned source and publishes the release |
 
-Initialize `third_party/ANTfrastructure` before running `scripts/check.sh` in a fresh checkout;
-the CI check initializes it through the shared host-preparation action.
+Initialize `third_party/ANTfrastructure` before running `scripts/check.sh` in a fresh checkout.
 
 ## The assets
 
@@ -56,10 +53,7 @@ the CI check initializes it through the shared host-preparation action.
 | `StanfordDragon` | Stanford's Chinese dragon scan | Stanford 3D Scanning Repository | `StanfordDragon-v1` |
 | `Sulo` | A grandfather clock, a wine glass and a sword, with their Blender source | Sulo456's permission | `Sulo-v1` |
 
-Sizes, and the terms behind each license: [Licenses and sizes](#licenses-and-sizes).
-Three are `unknown` (`Ajax`, `Dinosaurs`, `Pillum`): settle each before relying on it. `Sulo`, by
-[Sulo456](https://github.com/Sulo456), needs his consent for reuse outside the Kataglyphis projects.
-`sibenik` and the three Stanford scans are not for commercial use.
+Read the terms behind each license, and the sizes, in [Licenses and sizes](#licenses-and-sizes) before you use an asset.
 
 ## Licenses and sizes
 
@@ -67,8 +61,8 @@ Each `asset.json` says how its license was established.
 
 - `Ajax`, `Dinosaurs` and `Pillum` are `unknown`: no license or credit came with them. Settle each
   before relying on it.
-- `Sulo` is published with Sulo456's permission and carries no open license. Reuse beyond the
-  Kataglyphis projects needs his consent.
+- `Sulo` is published with [Sulo456](https://github.com/Sulo456)'s permission and carries no open
+  license. Reuse beyond the Kataglyphis projects needs his consent.
 - `sibenik` is non-commercial. The three Stanford scans may not be used commercially without
   Stanford's permission.
 - The `Colosseum` assets and the sky are release-only: their releases are the only copy of their
@@ -98,17 +92,11 @@ Each `asset.json` says how its license was established.
 
 ## Dependency updates
 
-Before adding script or workflow functionality, search this repository and its ANTfrastructure
-submodule and follow [AGENTS.md](../AGENTS.md)'s reuse rule.
-
-From Linux or WSL, run `bash scripts/renovate-local.sh --apply` from this checkout. The thin
-wrapper initializes the recorded hub submodule if absent, then uses this repo's
-`.github/renovate.json` and the hub's pinned Renovate driver to update supported dependencies,
-including GitHub Actions and direct submodule gitlinks. Report and `--apply --dry-run` do not
-initialize the hub; initialize it explicitly or provide an existing checkout before those
-read-only calls. A Windows-authored WSL checkout uses the copied Git mode helper during that
-bootstrap. The driver reports a refusal if it cannot safely complete an update; its exit
-status must be checked.
+`bash scripts/renovate-local.sh` reports what is behind, and `--apply` updates GitHub Actions and
+the submodule gitlinks through the hub's Renovate driver, from Linux or WSL. `--apply` initializes a
+missing hub submodule; a report and `--apply --dry-run` need it initialized first. A non-zero exit is a
+refused update. The driver's rules:
+[`dependency-updates.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/dependency-updates.md).
 
 The `source.commit` and archive checksum in each `asset.json` describe the exact bytes released.
 Changing them requires fetching the source, packing, recording its new hash and passing
@@ -116,20 +104,18 @@ Changing them requires fetching the source, packing, recording its new hash and 
 
 ## An archive
 
-`<name>.tar.xz` unpacks to `<name>/`: the source directory exactly as it is at `source.commit`,
-plus `ATTRIBUTION.txt`, written from `asset.json` so the credit travels with the files. When
+`<name>.tar.xz` unpacks to `<name>/`: the source directory as it is at `source.commit`, plus
+`ATTRIBUTION.txt`, written from `asset.json`. When
 `assets/<name>/licenses/` exists, its files travel in the archive's `LICENSES/` directory.
 
 The bytes depend on the content alone: GNU tar in `gnu` format, entries sorted by name, mtime 0,
-owner and group 0, modes 644 and 755, no xattrs or ACLs, then `xz -9` on one thread. On
-2026-10-17 Debian 13 (tar 1.35, xz 5.8.1) and Ubuntu 26.04 (tar 1.35, xz 5.8.3) packed
-`CornellBox`, `Dinosaurs` and `mori_knob` to the same hashes, and so did a umask of 077 over a
-source fetched with `fetch-source.sh` instead of a full clone.
+owner and group 0, modes 644 and 755, no xattrs or ACLs, then `xz -9` on one thread. Debian and
+Ubuntu pack the same hashes, under any umask, from a full clone or a `fetch-source.sh` checkout.
 
 ### The first 14 are not repacked
 
 Their `source.commit` is BeschleunigerBallett's `c610c76`, from before the family's history
-rewrite of 2026-10-17. The rewrite dropped every file of 500 KB or more that no branch held, the
+rewrite. The rewrite dropped every file of 500 KB or more that no branch held, the
 scenes among them, so neither `fetch-source.sh` nor `release.yml` can rebuild these archives. They
 stay as published; their `source` records where they were packed from. A new asset needs a source
 that still exists: a public commit that holds its files, often the author's own repository.
@@ -142,8 +128,7 @@ its newly verified original license. Its notice records the exact source and com
 
 One release per asset version, tag `<name>-v<N>`, carrying `<name>.tar.xz`, `<name>.asset.json`
 and `SHA256SUMS`, at `https://github.com/Kataglyphis/AssetANT/releases/download/<name>-v<N>/<name>.tar.xz`.
-Per asset, not one bundle: a consumer's lock moves one line when one asset changes, no release is
-ever edited or carries an unchanged copy, and the tag names exactly what it holds.
+One release per asset, not one bundle, so a consumer's lock moves one line when one asset changes.
 
 ```bash
 bash scripts/fetch-source.sh <name> .work/src          # or any checkout of source.repository at source.commit
@@ -202,8 +187,7 @@ It never saves the `.blend`. What it changes, and why:
 - `export-report.json` beside the export records the Blender version, the source's SHA-256 and each material's
   treatment.
 
-The bake runs on the CPU when Cycles finds no GPU; the Colosseum takes about five minutes. The output is not
-byte-reproducible across Blender builds, so a converted asset is release-only (`source` is `null`): pack it
+The bake runs on the CPU when Cycles finds no GPU. The output is not byte-reproducible across Blender builds, so a converted asset is release-only (`source` is `null`): pack it
 from `Resources/Models/<name>` with `pack.sh --record` and publish it by hand. Its `licenses/NOTICE.txt` names
 the changes, which CC BY 4.0 requires.
 
@@ -222,9 +206,8 @@ python3 -I scripts/cubemap/equirect_to_cubemap.py .work/sky.hdr .work/Resources/
 bash scripts/pack.sh --record .work/Resources dist <name>
 ```
 
-`kloofendal_43d_clear_puresky`'s faces hashed the same in the family image (Python 3.15.2, numpy 2.5.4, Pillow
-13.0.0) and on a WSL host with other builds (2026-11-18). The HDRI sits in no repository, so the asset is still
-release-only (`source` is `null`), published by hand.
+The faces hash the same in the family image and on hosts with other builds. The HDRI sits in no repository, so
+the asset is still release-only (`source` is `null`), published by hand.
 `scripts/tests/test_equirect_to_cubemap.py` checks the orientation, the yaw, the seams and the pin on a synthetic HDR.
 
 ## Converting glTF textures to KTX2
@@ -232,10 +215,9 @@ release-only (`source` is `null`), published by hand.
 `scripts/ktx2/gltf_to_ktx2.py` re-encodes a glTF's images for GPUs that sample block-compressed textures: UASTC 4x4
 blocks, which a loader transcodes to BC7, ETC2 or ASTC without decoding them, a full mip chain, and Zstandard on each
 level. Every texture names its KTX2 through `KHR_texture_basisu` alone, which the glTF requires; no PNG or JPEG copy
-stays. The inputs are pinned in two hub data locks beside `ktx2.json`, and the hub's `fetch-data-lock.py` fetches and
-checks them: `source.lock`, the published glTF archive, and `encoder.lock`, KTX-Software's release builds for arm64
-and x86_64, whose `ktx create` encodes and `ktx validate --gltf-basisu` checks each file. The converter checks both
-hashes again, and `ktx2.json` fixes the rest.
+stays. Two hub data locks beside `ktx2.json` pin the inputs: `source.lock` the published glTF archive, `encoder.lock`
+KTX-Software's builds for arm64 and x86_64, whose `ktx create` encodes and `ktx validate --gltf-basisu` checks each
+file. The converter checks both hashes again; `ktx2.json` fixes the rest.
 
 ```bash
 fetch=third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py
@@ -247,10 +229,8 @@ bash scripts/pack.sh --record .work/Resources dist Colosseum-ktx2
 
 - Base colour, emissive, sheen and specular colour maps are sRGB with BT.709 primaries, every other slot linear
   without primaries, as `KHR_texture_basisu` requires. An image sampled both ways is refused.
-- UASTC quality 2 without rate-distortion optimisation, for quality first. On five Colosseum maps quality 3 added at
-  most 0.6 dB of base-level PSNR and quality 4 at most 1.8 dB, losing up to 0.2 dB on two colour maps, at 54 times
-  the encode time (194 s for one 2048-pixel map); RDO at lambda 0.5 saved 10 to 37 % of the bytes and cost 4 to 8 dB.
-  Zstandard level 22 saved under 3 % more than level 18.
+- UASTC quality 2 without rate-distortion optimisation, for quality first. Higher levels gained under 2 dB of PSNR
+  at about 50 times the encode time. RDO saved bytes but cost 4 to 8 dB.
 - Each mip level is the 2x2 box average, sRGB maps averaged in linear light, that both BeschleunigerBallett renderers
   compute for a PNG or JPEG themselves, so a texture differs from its source by UASTC's error alone.
 - `--threads` is fixed in `ktx2.json`: the blocks do not depend on it, but `ktx create` records it in each file.
@@ -260,10 +240,8 @@ bash scripts/pack.sh --record .work/Resources dist Colosseum-ktx2
 - `ktx2-report.json` records the source and encoder hashes, the settings, and each texture's hashes, colour space and
   the base-level PSNR `ktx create` measured against its source.
 
-`Colosseum-ktx2` took two minutes to convert on six arm64 cores; three clean runs in the family image gave the same
-files and archive, and the x86_64 build under QEMU wrote four of its textures, colour and data, byte for byte as the
-arm64 one did (2026-11-27). Its input is release-only, so the asset is too (`source` is `null`), published by
-hand. `scripts/tests/test_gltf_to_ktx2.py` checks the rewrite, the colour spaces and both pins with a stand-in for `ktx`.
+Clean runs in the family image give the same files and archive, on arm64 and on x86_64. Its input is release-only,
+so the asset is too (`source` is `null`), published by hand. `scripts/tests/test_gltf_to_ktx2.py` checks the rewrite, the colour spaces and both pins with a stand-in for `ktx`.
 
 ## Using an asset
 
@@ -293,11 +271,9 @@ bash scripts/pack.sh --record .work/Resources dist Colosseum-web
 - `-vpf -vtf -vp 16 -vt 16`: positions and UVs stay floats. gltfpack's defaults quantize positions to one 14-bit grid
   over the scene, which an 8 km ground makes half a metre, and UVs to 12 bits, which tiling UVs up to 508 cannot take;
   it warned of 161 % and 64 % error. Any gltfpack warning fails the conversion. The floats are not lossless: `-c` and
-  `-cc` round them to `bits + 1` mantissa bits through the exponential filter, `-cc` with one exponent per axis and
-  mesh. At gltfpack's default 14 bits that grid moved coplanar faces of the Colosseum's pavilions apart, and 3,953
-  pixels of the golden harness's 1200x768 frame differed by more than 64 from v1's; at 16 bits 1,486 did (1.0 MB
-  more), and 255 with no quantization at all (`-noq -cc`, 37.9 MB), where only the new draw order flips coplanar
-  ties. Normals take gltfpack's 8-bit default: at 10 bits as many pixels differed by more than 32.
+  `-cc` round them to `bits + 1` mantissa bits, `-cc` with one exponent per axis and mesh. 14 bits moved coplanar
+  faces of the Colosseum's pavilions apart in the golden frame; 16 bits keeps them. Normals take gltfpack's 8-bit
+  default: 10 bits changed as many pixels.
 - `-cc` over `-c`: 25.1 against 26.8 MB for `Colosseum-web.glb` at 16 bits. `-cz` writes `KHR_meshopt_compression`,
   which the loader does not read, so `required` refuses it.
 - `-ke` keeps the scene's `extras.active_camera`. gltfpack drops `asset.copyright` always, so the converter writes
@@ -309,7 +285,6 @@ bash scripts/pack.sh --record .work/Resources dist Colosseum-web
   bounds. `gltfpack-report.json` records the source and encoder hashes, the compiler, the options, both GLBs' sizes
   and hashes, and gltfpack's own report.
 
-`Colosseum-web` v2 took a minute in the family image on six arm64 cores, building gltfpack included; two clean runs
-gave the same archive, and gltfpack built with GCC wrote the same GLB as the clang build with 14-bit options
-(2026-11-30). Its input is release-only, so the asset is too (`source` is `null`), published by hand.
+Clean runs in the family image give the same archive, and a GCC build of gltfpack writes the same GLB as the clang
+build. Its input is release-only, so the asset is too (`source` is `null`), published by hand.
 `scripts/tests/test_gltfpack_glb.py` checks the credit, the comparison and both pins with a stand-in for gltfpack.

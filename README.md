@@ -56,19 +56,15 @@ A consumer does not clone this: it pins each archive in a lock, as
 
 | Topic | Read |
 | --- | --- |
-| The assets, their licenses and releases | [docs/assets.md](docs/assets.md#the-assets) |
+| The assets, their licences, sizes and releases | [docs/assets.md](docs/assets.md#the-assets) |
 | What each file here does | [docs/assets.md](docs/assets.md#layout) |
-| Updating dependencies (`scripts/renovate-local.sh`) | [docs/assets.md](docs/assets.md#dependency-updates) |
 | What an archive holds, and why its bytes are reproducible | [docs/assets.md](docs/assets.md#an-archive) |
-| Why the first 14 archives cannot be repacked | [docs/assets.md](docs/assets.md#the-first-14-are-not-repacked) |
-| Releasing, adding or changing an asset | [docs/assets.md](docs/assets.md#releasing), [AGENTS.md](AGENTS.md) |
+| Releasing, adding or changing an asset | [docs/assets.md](docs/assets.md#releasing) |
 | Using an asset in a consumer | [docs/assets.md](docs/assets.md#using-an-asset) |
 | Why scenes live outside the code | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
-| Quality reports, Ruff, ty | [`code-quality-tooling.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
-| This README and docs/ as a site | [kataglyphis.github.io/AssetANT](https://kataglyphis.github.io/AssetANT/) |
 | Rules for agents and contributors | [AGENTS.md](AGENTS.md) |
-| Known work | [BACKLOG.md](BACKLOG.md) |
-| Changes | [CHANGELOG.md](CHANGELOG.md) |
+| Known work; changes | [BACKLOG.md](BACKLOG.md), [CHANGELOG.md](CHANGELOG.md) |
+| This README and docs/ as a site | [kataglyphis.github.io/AssetANT](https://kataglyphis.github.io/AssetANT/) |
 
 ## Contributing and contact
 
