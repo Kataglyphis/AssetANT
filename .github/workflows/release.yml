@@ -13,6 +13,11 @@ on:
 permissions:
   contents: write
 
+# A release must not stop half-way, so its group never cancels.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     # No container (owner rule: no stock images); Ubuntu 26.04's tar and xz repack Debian 13's first releases byte for byte.

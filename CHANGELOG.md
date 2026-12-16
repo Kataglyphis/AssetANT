@@ -6,6 +6,7 @@
   and the sub-minute gates, and pushes to other branches run nothing. Each workflow cancels an older run
   of its ref, except on `develop`. The new `nightly.yml` runs `check.yml` and then `docs.yml` once a
   night when `develop` moved, so the site is built and published there, not on every pull request.
+- `release.yml` has a group per tag that never cancels, so a release never stops half-way.
 - The README shows the newest release in its Release row, by the
   [family's versioning rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/versioning.md).
 - A docs site on GitHub Pages, `kataglyphis.github.io/AssetANT`: `docs.yml` calls the hub's `docs-pages.yml`
