@@ -188,7 +188,7 @@ It never saves the `.blend`. What it changes, and why:
   treatment.
 
 The bake runs on the CPU when Cycles finds no GPU. The output is not byte-reproducible across Blender builds, so a converted asset is release-only (`source` is `null`): pack it
-from `Resources/Models/<name>` with `pack.sh --record` and publish it by hand. Its `licenses/NOTICE.txt` names
+from `Resources/Models/<name>` with `pack.sh --record` and publish it by hand. The `NOTICE.txt` in its `licenses` folder names
 the changes, which CC BY 4.0 requires.
 
 ## Converting an HDRI to cube faces
@@ -247,7 +247,7 @@ so the asset is too (`source` is `null`), published by hand. `scripts/tests/test
 
 Pin the archive in a lock file, one line per asset, `<sha256>  <file>  <url>` (the format of
 OxidANT's `models.lock`), and check the hash after every download. The reference is
-BeschleunigerBallett's `Resources/assets.lock` and `cmake/FetchAssets.cmake`: the configure
+BeschleunigerBallett's [assets.lock](https://github.com/Kataglyphis/BeschleunigerBallett/blob/develop/Resources/assets.lock) and [FetchAssets.cmake](https://github.com/Kataglyphis/BeschleunigerBallett/blob/develop/cmake/FetchAssets.cmake): the configure
 downloads through a per-user cache keyed by the hash, extracts into `Resources/Models`, and leaves a
 stamp so the next configure does nothing. What every fetcher checks, the stamp included:
 [`data-repositories.md` § The lock](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md#the-lock).
