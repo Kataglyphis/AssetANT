@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CodeQL scans the Python and workflow files each week and on demand, through the hub's `codeql.yml`, as the
+  family's other code repositories do.
 - CI follows the family's three tiers. Pull requests and pushes to `develop` or `main` run `check.yml`
   and the sub-minute gates, and pushes to other branches run nothing. Each workflow cancels an older run
   of its ref, except on `develop`. The new `nightly.yml` runs `check.yml` and then `docs.yml` once a

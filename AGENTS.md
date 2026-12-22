@@ -46,6 +46,7 @@ Run checks locally in the family image first
 Workflows: `check.yml` runs `check.sh`, `release.yml` releases a pushed tag, `docs.yml` builds the site.
 The hub's gates and reports: `lint-gates.yml`, `mutation-gates.yml`, `python-static.yml`,
 `python-refactor.yml`, `code-quality-report.yml`, `submodule-pins.yml`, `renovate-entrypoint.yml`.
+`codeql.yml` scans weekly.
 Pull requests run the check and gates. `nightly.yml` runs the check and `docs.yml` when `develop` moved.
 Only it publishes the site.
 
