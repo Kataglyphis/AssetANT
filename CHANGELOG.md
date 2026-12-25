@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The flags of the lint gates stand once, in `quality-report.toml`. The push hook and a run by hand now check
+  copied code too, as CI does.
+- Remove `.github/actionlint.yaml`: the hub's lint gate brings the runner labels.
 - Add `LanternMarket`, a generated night market under 193 lights of short range, and
   `scripts/lanterns/lantern_market.py`, which writes it from `scene.json`. It is not released yet.
 - CodeQL scans the Python and workflow files each week and on demand, through the hub's `codeql.yml`, as the
