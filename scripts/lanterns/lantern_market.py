@@ -197,6 +197,16 @@ def add_materials(glb: Glb, scene: dict[str, Any]) -> None:
         add(f"glow_{name}", colour, 0.9, emissiveFactor=colour, extensions=strength)
 
 
+def add_windows(panes: Mesh, front: int, dice: random.Random) -> None:
+    """Some lit windows on two floors of the wall that faces `front` along z."""
+    for floor in range(2):
+        low, high = 1.4 + 2.4 * floor, 2.6 + 2.4 * floor
+        for column in (-1.4, 0.0, 1.4):
+            if dice.random() < 0.55:
+                left, right, z = column - 0.4 * front, column + 0.4 * front, 2.02 * front
+                panes.quad([(left, low, z), (right, low, z), (right, high, z), (left, high, z)])
+
+
 def add_ground_and_houses(glb: Glb, scene: dict[str, Any], dice: random.Random) -> None:
     long, deep = scene["plaza"]
     plaza = Mesh()
@@ -210,13 +220,7 @@ def add_ground_and_houses(glb: Glb, scene: dict[str, Any], dice: random.Random) 
             wall, roof, panes = Mesh(), Mesh(), Mesh()
             wall.box((-wide / 2, 0.0, -2.0), (wide / 2, tall, 2.0))
             roof.box((-wide / 2 - 0.2, tall, -2.3), (wide / 2 + 0.2, tall + 0.35, 2.3))
-            front = -2.02 if side > 0 else 2.02
-            for floor in range(2):
-                for column in (-1.4, 0.0, 1.4):
-                    if dice.random() < 0.55:
-                        low, high = 1.4 + 2.4 * floor, 2.6 + 2.4 * floor
-                        left, right = (column + 0.4, column - 0.4) if side > 0 else (column - 0.4, column + 0.4)
-                        panes.quad([(left, low, front), (right, low, front), (right, high, front), (left, high, front)])
+            add_windows(panes, 1 if side < 0 else -1, dice)
             parts = {f"plaster_{index % 3}": wall, "tiles": roof} | ({"glow_window": panes} if panes.rows else {})
             place = ((index - (houses["count"] - 1) / 2) * wide, 0.0, side * houses["away"])
             name = f"House_{'S' if side > 0 else 'N'}{index}"
