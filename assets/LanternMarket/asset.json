@@ -1,0 +1,16 @@
+{
+  "name": "LanternMarket",
+  "version": 1,
+  "file": "LanternMarket.tar.xz",
+  "sha256": "f2475f5f386829a530fc8fdf1287e63b6054045da7ab3c32002621ff991c668d",
+  "summary": "A night market under strings of lanterns: 193 lights of short range, to show and time lighting by screen tiles.",
+  "license": "CC0 1.0 (public domain)",
+  "attribution": "Kataglyphis AssetANT",
+  "origin": null,
+  "notes": "Release-only: written by scripts/lanterns/lantern_market.py from assets/LanternMarket/scene.json, with nothing from anyone else; LICENSES/NOTICE.txt records that, LICENSES/CC0-1.0.txt the legal code.",
+  "source": null,
+  "unpacked": {
+    "files": 4,
+    "bytes": 2833481
+  }
+}
