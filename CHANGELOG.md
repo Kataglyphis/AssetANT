@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `LanternMarket`, a generated night market under 193 lights of short range, and
+  `scripts/lanterns/lantern_market.py`, which writes it from `scene.json`. It is not released yet.
 - CodeQL scans the Python and workflow files each week and on demand, through the hub's `codeql.yml`, as the
   family's other code repositories do.
 - CI follows the family's three tiers. Pull requests and pushes to `develop` or `main` run `check.yml`

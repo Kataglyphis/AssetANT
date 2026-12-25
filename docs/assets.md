@@ -23,6 +23,8 @@ Why scenes live outside the code, and the lock every consumer keeps:
 | `scripts/ktx2/gltf_to_ktx2.py` | A glTF's images as UASTC KTX2 with mip chains and Zstandard, named by `KHR_texture_basisu` alone ([below](#converting-gltf-textures-to-ktx2)) |
 | `assets/<name>/gltfpack.json`, `source.lock`, `encoder.lock` | Optional: the gltfpack options, and the hub data locks of its source GLB and meshoptimizer |
 | `scripts/meshopt/gltfpack_glb.py` | A binary glTF's meshes compressed by gltfpack (`EXT_meshopt_compression`), checked against its source ([below](#compressing-a-glbs-meshes-with-gltfpack)) |
+| `assets/<name>/scene.json` | Optional: what a generated scene consists of |
+| `scripts/lanterns/lantern_market.py` | Writes the `LanternMarket` scene from its `scene.json` ([below](#generating-the-lantern-market)) |
 | `scripts/check.py` | Validates every `asset.json` and that the table under [The assets](#the-assets) lists it |
 | `scripts/check.sh` | The push check (`check.yml`): `check.py`, the Python tests and the asset-spec suite, on the family image's CPython only |
 | `.github/workflows/release.yml` | A tag `<name>-v<N>` packs that asset from its pinned source and publishes the release |
@@ -46,6 +48,7 @@ Initialize `third_party/ANTfrastructure` before running `scripts/check.sh` in a 
 | `Dinosaurs` | Two dinosaur skeletons on a ground plane | unknown | `Dinosaurs-v1` |
 | `JurassicPark` | A mosquito in amber | CC BY 4.0 | `JurassicPark-v2` |
 | `kloofendal_43d_clear_puresky` | A clear midday sky as six cube faces, from Greg Zaal's Poly Haven HDRI | CC0 1.0 | `kloofendal_43d_clear_puresky-v1` |
+| `LanternMarket` | A generated night market under 193 small lights | CC0 1.0 | `LanternMarket-v1` |
 | `mori_knob` | Yasutoshi Mori's material test orb | CC BY 4.0 | `mori_knob-v1` |
 | `Pillum` | Small textured scene 'PilumPainting' | unknown | `Pillum-v1` |
 | `sibenik` | Sibenik cathedral interior, textured | CC BY-NC | `sibenik-v1` |
@@ -65,7 +68,7 @@ Each `asset.json` says how its license was established.
   license. Reuse beyond the Kataglyphis projects needs his consent.
 - `sibenik` is non-commercial. The three Stanford scans may not be used commercially without
   Stanford's permission.
-- The `Colosseum` assets and the sky are release-only: their releases are the only copy of their
+- The `Colosseum` assets, the sky and the `LanternMarket` are release-only: their releases are the only copy of their
   files ([conversions](#converting-a-blender-scene-to-gltf)).
 
 | Asset | Archive | Unpacked |
@@ -83,6 +86,7 @@ Each `asset.json` says how its license was established.
 | `Dinosaurs` | 3.8 MiB | 26.0 MiB |
 | `JurassicPark` | 0.4 MiB | 1.5 MiB |
 | `kloofendal_43d_clear_puresky` | 0.5 MiB | 0.5 MiB |
+| `LanternMarket` | 1.7 MiB | 2.7 MiB |
 | `mori_knob` | 0.1 MiB | 0.9 MiB |
 | `Pillum` | 0.6 MiB | 0.6 MiB |
 | `sibenik` | 1.5 MiB | 5.9 MiB |
@@ -242,6 +246,27 @@ bash scripts/pack.sh --record .work/Resources dist Colosseum-ktx2
 
 Clean runs in the family image give the same files and archive, on arm64 and on x86_64. Its input is release-only,
 so the asset is too (`source` is `null`), published by hand. `scripts/tests/test_gltf_to_ktx2.py` checks the rewrite, the colour spaces and both pins with a stand-in for `ktx`.
+
+## Generating the lantern market
+
+`LanternMarket` shows and times lighting with many small lights: 160 lanterns, 28 spots under the awnings, four
+braziers and a dim moon. A renderer that lists the lights of each screen tile gains from it, since every light has a
+short range. All of it comes from one script and `assets/LanternMarket/scene.json`; no file is from anyone else.
+
+```bash
+python3 -I scripts/lanterns/lantern_market.py assets/LanternMarket/scene.json .work/Resources/Models/LanternMarket
+bash scripts/pack.sh --record .work/Resources dist LanternMarket
+```
+
+- Three cameras differ in how many lights reach a 16-pixel tile at 1200x768. From `Overview`, 17 % of the tiles see
+  more than 32 lights, from `Lane` 26 %, and in front of a `Stall` all of them.
+- A lantern's light hangs below its paper. Inside, a renderer that traces shadows would keep it dark.
+- The moon is a directional light with a dark colour. Both renderers take a file's sun direction and colour, but not
+  its strength.
+- Two runs in the family image write the same bytes. PNG and glTF bytes depend on Pillow's zlib, so pack it there.
+
+`scripts/tests/test_lantern_market.py` checks the triangles, the lights, the cameras and that two runs agree. Its files sit in
+no commit, so the asset is release-only (`source` is `null`), published by hand.
 
 ## Using an asset
 
