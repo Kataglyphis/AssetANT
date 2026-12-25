@@ -41,7 +41,7 @@ Run checks locally in the family image first
 | --- | --- | --- |
 | Check every asset (the push check) | `bash scripts/check.sh` | CI image |
 | Pack and release an asset | [Releasing](docs/assets.md#releasing) | host |
-| Lint gates | `bash third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh . --ratchets --agents-drift` | host |
+| Lint gates | `bash third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh .` | host |
 
 Workflows: `check.yml` runs `check.sh`, `release.yml` releases a pushed tag, `docs.yml` builds the site.
 The hub's gates and reports: `lint-gates.yml`, `mutation-gates.yml`, `python-static.yml`,
