@@ -25,6 +25,13 @@ args = sys.argv[1:]
 if args == ["-v"]:
     print("gltfpack {version}")
     sys.exit(0)
+if "-noq" in args:
+    doc, binary = pack.read_glb(args[args.index("-i") + 1])
+    if {mutation!r} == "flatten":
+        doc["nodes"].append(dict(doc["nodes"][0]))
+        doc["scenes"][0]["nodes"].append(len(doc["nodes"]) - 1)
+    pack.write_glb(args[args.index("-o") + 1], doc, binary)
+    sys.exit(0)
 src, dst, report = args[args.index("-i") + 1], args[args.index("-o") + 1], args[args.index("-r") + 1]
 doc, binary = pack.read_glb(src)
 doc["asset"] = {{"version": "2.0", "generator": "gltfpack {version}"}}
@@ -136,6 +143,33 @@ class ConverterTests(unittest.TestCase):
     def test_a_gltfpack_warning_fails_the_conversion(self) -> None:
         self.mutation = "warn"
         with self.assertRaisesRegex(RuntimeError, "significant error"):
+            self.convert()
+
+    def take_apart(self) -> pathlib.Path:
+        """The asset with a coplanar.json, and the report separate_faces.py leaves beside the scene it made."""
+        (self.asset / "coplanar.json").write_text(json.dumps({"scene": "Thing.glb", "packed": {"gap": 0.001, "area": 1e-4, "width": 0.001}}))
+        source = self.inputs / "Thing"
+        pin = (source / PACK.STAMP).read_text().split()[0]
+        (source / PACK.STAMP).unlink()
+        made = source / "coplanar-report.json"
+        made.write_text(json.dumps({"source_sha256": pin, "scene_sha256": PACK.sha256(source / "Thing.glb")}))
+        return made
+
+    def test_a_scene_taken_apart_is_packed_and_its_output_measured(self) -> None:
+        self.take_apart()
+        _, report = self.convert()
+        self.assertEqual(report["coplanar_pairs"], 0)
+
+    def test_packing_that_brings_two_faces_together_is_refused(self) -> None:
+        self.take_apart()
+        self.mutation = "flatten"
+        with self.assertRaisesRegex(ValueError, "onto one plane"):
+            self.convert()
+
+    def test_a_scene_that_changed_after_it_was_taken_apart_is_refused(self) -> None:
+        made = self.take_apart()
+        made.write_text(json.dumps(json.loads(made.read_text()) | {"scene_sha256": "0" * 64}))
+        with self.assertRaisesRegex(ValueError, "was not made by separate_faces.py"):
             self.convert()
 
     def test_a_source_or_encoder_off_its_pin_is_refused(self) -> None:

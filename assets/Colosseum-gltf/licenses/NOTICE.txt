@@ -6,13 +6,24 @@ License: Creative Commons Attribution 4.0 International, https://creativecommons
 The complete official license text is in CC-BY-4.0.txt, the same file as in this repository's
 JurassicPark asset (SHA-256 9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94).
 
-Changes (CC BY 4.0, section 3(a)(1)(B)): converted from Blender 5.3 to glTF 2.0 by AssetANT's
-scripts/blender/export_gltf.py with assets/Colosseum-gltf/export-gltf.json.
-- Box-projected image materials and the procedural masonry are baked into tiling textures (base
-  colour, roughness, metallic, and a normal map from the bump relief) on generated UVs; the wall
-  dirt is left out.
-- Materials made only of 3D noise are reduced to their mean colour.
-- The crowd's per-face colours are quantised to 32 materials.
-- N-gons are triangulated, and the hidden older crowd is left out.
-export-report.json records the Blender version, the source file's SHA-256 and each material's
-treatment.
+Changes (CC BY 4.0, section 3(a)(1)(B)), in two steps.
+
+1. AssetANT release Colosseum-gltf-v1, Colosseum-gltf.tar.xz, SHA-256
+   172fed54c2865711c59b5abe2622aa6db9dc2429ae03b58e71ff7ca1ca33c6fa: converted from Blender 5.3 to glTF
+   2.0 by AssetANT's scripts/blender/export_gltf.py with assets/Colosseum-gltf/export-gltf.json.
+   - Box-projected image materials and the procedural masonry are baked into tiling textures (base
+     colour, roughness, metallic, and a normal map from the bump relief) on generated UVs; the wall
+     dirt is left out.
+   - Materials made only of 3D noise are reduced to their mean colour.
+   - The crowd's per-face colours are quantised to 32 materials.
+   - N-gons are triangulated, and the hidden older crowd is left out.
+   export-report.json records the Blender version, the source file's SHA-256 and each material's
+   treatment.
+
+2. This asset: faces that lay on each other are moved apart by AssetANT's
+   scripts/coplanar/separate_faces.py with assets/Colosseum-gltf/coplanar.json, so the draw
+   order no longer decides which of them shows.
+   - No corner moves farther than 15.1 mm, most faces that move move 5 mm.
+   - The triangles' number, normals, texture coordinates, textures, materials, nodes, cameras and
+     light are unchanged.
+   coplanar-report.json records the limits, what lay on what and the farthest move.

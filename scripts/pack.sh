@@ -62,6 +62,14 @@ for name in "${names[@]}"; do
   [[ -d "${src}" ]] || { printf '%s: no directory %s\n' "${name}" "${src}" >&2; exit 1; }
   [[ ! -e "${src}/ATTRIBUTION.txt" ]] || { printf '%s: %s/ATTRIBUTION.txt would be overwritten\n' "${name}" "${src}" >&2; exit 1; }
 
+  # Two faces on one plane flicker with the draw order, so a scene that was taken apart has to stay so.
+  if [[ -f "${root}/assets/${name}/coplanar.json" ]]; then
+    python3 -I "${root}/scripts/coplanar/coplanar_faces.py" --asset "${root}/assets/${name}" "${src}" || {
+      printf '%s: not packed, faces lie on each other or could not be measured (scripts/coplanar/coplanar_faces.py)\n' "${name}" >&2
+      exit 1
+    }
+  fi
+
   stage="${work}/${name}"
   mkdir -p "${stage}"
   cp -R "${src}" "${stage}/${name}"

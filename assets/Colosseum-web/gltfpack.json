@@ -11,14 +11,15 @@
     "16",
     "-vt",
     "16",
-    "-cc"
+    "-c"
   ],
   "required": [
     "EXT_meshopt_compression",
     "KHR_mesh_quantization"
   ],
   "copy": [
-    "export-report.json"
+    "export-report.json",
+    "coplanar-report.json"
   ],
   "copyright": "Colosseum by Sulo456 (https://github.com/Sulo456), CC BY 4.0; converted to glTF and compressed with gltfpack by AssetANT"
 }

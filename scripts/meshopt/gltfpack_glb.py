@@ -5,7 +5,9 @@ Usage: gltfpack_glb.py <inputs dir> <asset dir> <out dir>
 <inputs dir> holds what the asset's two locks name, as the hub's fetch-data-lock.py leaves them: source.lock's archive
 extracted (with its stamp) and encoder.lock's meshoptimizer source tarball, whose gltfpack this script builds.
 <asset dir> is assets/<name>, whose gltfpack.json fixes the options and everything else the bytes depend on. Images,
-materials, samplers, cameras, lights and the scene's extras must survive; a difference fails the conversion.
+materials, samplers, cameras, lights and the scene's extras must survive; a difference fails the conversion. An asset
+with a coplanar.json takes the scene separate_faces.py wrote into <inputs dir>, and fails when packing brings two faces
+back onto one plane.
 """
 
 import hashlib
@@ -92,15 +94,15 @@ def transform(m, p, w=1.0):
 
 
 def scene_nodes(doc):
-    """(node, world matrix) for every node the default scene draws."""
+    """(node, world matrix) for every node the default scene draws, in the order a renderer walks them."""
     nodes = doc.get("nodes", [])
     scene = doc["scenes"][doc.get("scene", 0)]
-    stack = [(index, IDENTITY) for index in scene.get("nodes", [])]
+    stack = [(index, IDENTITY) for index in reversed(scene.get("nodes", []))]
     while stack:
         index, parent = stack.pop()
         world = mat_mul(parent, local_matrix(nodes[index]))
         yield nodes[index], world
-        stack.extend((child, world) for child in nodes[index].get("children", []))
+        stack.extend((child, world) for child in reversed(nodes[index].get("children", [])))
 
 
 def position_corners(doc, accessor):
@@ -232,6 +234,32 @@ def pack(tool, config, source_glb, target, work):
     return version, json.loads(report.read_text(encoding="utf-8"))
 
 
+def check_source(source, source_file, source_sha, asset_dir, glb):
+    """Refuses an input that is neither the locked archive nor, for a scene taken apart, made from it."""
+    if (asset_dir / "coplanar.json").is_file():
+        made = source / "coplanar-report.json"
+        report = json.loads(made.read_text(encoding="utf-8")) if made.is_file() else {}
+        if report.get("source_sha256") != source_sha or report.get("scene_sha256") != sha256(source / glb):
+            raise ValueError(f"{source / glb} was not made by separate_faces.py from source.lock's {source_file}")
+        return
+    stamp = (source / STAMP).read_text(encoding="utf-8").split()[0] if (source / STAMP).is_file() else None
+    if stamp != source_sha:
+        raise ValueError(f"{source} was not extracted from source.lock's {source_file} (stamp {stamp})")
+
+
+def still_apart(tool, asset_dir, packed, work):
+    """The packed scene's coplanar pairs, which must be none: packing rounds positions, so its own output is measured."""
+    limits = json.loads((asset_dir / "coplanar.json").read_text(encoding="utf-8"))["packed"]
+    plain = work / "plain.glb"
+    subprocess.run([str(tool), "-i", str(packed), "-o", str(plain), "-noq"], check=True, capture_output=True)
+    finder = Path(__file__).resolve().parent.parent / "coplanar" / "coplanar_faces.py"
+    run = subprocess.run([sys.executable, "-I", str(finder), "--gap", str(limits["gap"]), "--area", str(limits["area"]),
+                          "--width", str(limits["width"]), str(plain)], check=False, capture_output=True, text=True)
+    if run.returncode != 0:
+        raise ValueError(f"packing put faces onto one plane\n{run.stdout}{run.stderr}")
+    return {"coplanar_pairs": 0}
+
+
 def convert(inputs, asset_dir, out, build=build_gltfpack):
     config = json.loads((asset_dir / "gltfpack.json").read_text(encoding="utf-8"))
     name = asset_dir.name
@@ -239,9 +267,7 @@ def convert(inputs, asset_dir, out, build=build_gltfpack):
         raise ValueError(f"{out} is not empty")
     (source_file, source_sha), = read_lock(asset_dir / "source.lock").items()
     source = inputs / source_file.removesuffix(".tar.xz")
-    stamp = (source / STAMP).read_text(encoding="utf-8").split()[0] if (source / STAMP).is_file() else None
-    if stamp != source_sha:
-        raise ValueError(f"{source} was not extracted from source.lock's {source_file} (stamp {stamp})")
+    check_source(source, source_file, source_sha, asset_dir, config["glb"])
     source_glb = source / config["glb"]
     target = out / f"{name}.glb"
     out.mkdir(parents=True, exist_ok=True)
@@ -250,6 +276,7 @@ def convert(inputs, asset_dir, out, build=build_gltfpack):
         tool, encoder = build(inputs, asset_dir, config, work)
         version, packed_report = pack(tool, config, source_glb, work / "packed.glb", work)
         doc, binary = read_glb(work / "packed.glb")
+        apart = still_apart(tool, asset_dir, work / "packed.glb", work) if (asset_dir / "coplanar.json").is_file() else {}
     original = read_glb(source_glb)
     # gltfpack writes its own asset block: the credit and the exporter's name come back.
     doc["asset"]["generator"] = f"{original[0]['asset'].get('generator', 'unknown')}, {version}"
@@ -263,7 +290,8 @@ def convert(inputs, asset_dir, out, build=build_gltfpack):
     report = {"source": source_file, "source_sha256": source_sha, "glb": config["glb"],
               "source_glb_bytes": source_glb.stat().st_size, "source_glb_sha256": sha256(source_glb),
               "encoder": version, **encoder, "config": config,
-              "glb_bytes": target.stat().st_size, "glb_sha256": sha256(target), "gltfpack_report": packed_report}
+              "glb_bytes": target.stat().st_size, "glb_sha256": sha256(target), **apart,
+              "gltfpack_report": packed_report}
     (out / "gltfpack-report.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     print(f"{target.name}: {report['source_glb_bytes']} -> {report['glb_bytes']} B, {version}", flush=True)
 

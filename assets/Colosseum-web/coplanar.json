@@ -1,0 +1,11 @@
+{
+  "scene": "Colosseum-web.glb",
+  "gap": 0.003,
+  "area": 2e-05,
+  "step": 0.008,
+  "packed": {
+    "gap": 0.001,
+    "area": 0.0001,
+    "width": 0.001
+  }
+}

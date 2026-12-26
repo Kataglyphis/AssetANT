@@ -62,6 +62,19 @@ t_capture_command output status tar -xJOf "${work}/solo packed/solo.tar.xz" solo
 t_assert_eq 0 "${status}"
 t_assert_contains "${output}" 'Release-only: this archive is the only copy of its files.'
 
+t_case 'an asset with a coplanar.json is packed only when the finder passes its files'
+mkdir -p "${fixture}/scripts/coplanar" || exit 1
+printf '{}\n' > "${fixture}/assets/solo/coplanar.json"
+printf 'import pathlib, sys\nsys.exit("flat" in (pathlib.Path(sys.argv[3]) / "data.txt").read_text())\n' \
+  > "${fixture}/scripts/coplanar/coplanar_faces.py"
+t_capture_command output status bash "${fixture}/scripts/pack.sh" --record "${work}/solo res" "${work}/solo apart" solo
+t_assert_eq 0 "${status}"
+printf 'flat payload\n' > "${work}/solo res/Models/solo/data.txt"
+t_capture_command output status bash "${fixture}/scripts/pack.sh" --record "${work}/solo res" "${work}/solo flat" solo
+t_assert_eq 1 "${status}"
+t_assert_contains "${output}" 'solo: not packed, faces lie on each other'
+t_assert_fails test -e "${work}/solo flat/solo.tar.xz"
+
 missing="no ${fixture}/assets/absent/asset.json"
 t_case 'all three callers keep exit 2 and the exact missing-spec diagnostic'
 t_capture_command output status bash "${fixture}/scripts/fetch-source.sh" absent "${work}/unused source"

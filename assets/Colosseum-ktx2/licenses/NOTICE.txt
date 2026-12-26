@@ -6,7 +6,7 @@ License: Creative Commons Attribution 4.0 International, https://creativecommons
 The complete official license text is in CC-BY-4.0.txt, the same file as in this repository's
 JurassicPark asset (SHA-256 9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94).
 
-Changes (CC BY 4.0, section 3(a)(1)(B)), in two steps.
+Changes (CC BY 4.0, section 3(a)(1)(B)), in three steps.
 
 1. AssetANT release Colosseum-gltf-v1, Colosseum-gltf.tar.xz, SHA-256
    172fed54c2865711c59b5abe2622aa6db9dc2429ae03b58e71ff7ca1ca33c6fa: converted from Blender 5.3 to
@@ -20,7 +20,13 @@ Changes (CC BY 4.0, section 3(a)(1)(B)), in two steps.
    export-report.json records the Blender version, the source file's SHA-256 and each material's
    treatment.
 
-2. This asset: each of Colosseum-gltf's 69 PNG and JPEG textures re-encoded as one KTX2 file by
+2. AssetANT release Colosseum-gltf-v2, Colosseum-gltf.tar.xz, SHA-256
+   44b1e25caa544ee062e3f9a995714d1fc4864a3e19714df8ed8316bff0b5db79: faces that lay on
+   each other are moved apart by AssetANT's scripts/coplanar/separate_faces.py with
+   assets/Colosseum-gltf/coplanar.json. No corner moves farther than 15.1 mm; coplanar-report.json
+   records what lay on what.
+
+3. This asset: each of Colosseum-gltf's 69 PNG and JPEG textures re-encoded as one KTX2 file by
    AssetANT's scripts/ktx2/gltf_to_ktx2.py with assets/Colosseum-ktx2/ktx2.json and KTX-Software
    4.4.2's ktx create.
    - UASTC 4x4 blocks, a lossy encoding, at quality level 2 without rate-distortion optimisation,

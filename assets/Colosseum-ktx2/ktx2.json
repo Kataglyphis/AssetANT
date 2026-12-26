@@ -7,7 +7,8 @@
   "mipmap_wrap": "wrap",
   "threads": 4,
   "copy": [
-    "export-report.json"
+    "export-report.json",
+    "coplanar-report.json"
   ],
   "copyright": "Colosseum by Sulo456 (https://github.com/Sulo456), CC BY 4.0; converted to glTF and KTX2 by AssetANT"
 }

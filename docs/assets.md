@@ -23,6 +23,9 @@ Why scenes live outside the code, and the lock every consumer keeps:
 | `scripts/ktx2/gltf_to_ktx2.py` | A glTF's images as UASTC KTX2 with mip chains and Zstandard, named by `KHR_texture_basisu` alone ([below](#converting-gltf-textures-to-ktx2)) |
 | `assets/<name>/gltfpack.json`, `source.lock`, `encoder.lock` | Optional: the gltfpack options, and the hub data locks of its source GLB and meshoptimizer |
 | `scripts/meshopt/gltfpack_glb.py` | A binary glTF's meshes compressed by gltfpack (`EXT_meshopt_compression`), checked against its source ([below](#compressing-a-glbs-meshes-with-gltfpack)) |
+| `assets/<name>/coplanar.json` | Optional: the scene file whose faces must not lie on each other, the limits, and the step they are moved by |
+| `scripts/coplanar/coplanar_faces.py` | Lists the faces of a glTF scene that share a plane; `pack.sh` refuses an asset with a `coplanar.json` when there is one ([below](#moving-faces-apart-that-lie-on-each-other)) |
+| `scripts/coplanar/separate_faces.py` | Moves such faces a few millimetres apart |
 | `assets/<name>/scene.json` | Optional: what a generated scene consists of |
 | `scripts/lanterns/lantern_market.py` | Writes the `LanternMarket` scene from its `scene.json` ([below](#generating-the-lantern-market)) |
 | `scripts/check.py` | Validates every `asset.json` and that the table under [The assets](#the-assets) lists it |
@@ -40,9 +43,9 @@ Initialize `third_party/ANTfrastructure` before running `scripts/check.sh` in a 
 | `buddha` | Stanford's Happy Buddha scan | Stanford 3D Scanning Repository | `buddha-v1` |
 | `bunny` | Stanford bunny scan | Stanford 3D Scanning Repository | `bunny-v1` |
 | `Colosseum` | The Roman Colosseum with arena show and surroundings, a Blender scene with MaterialCraft textures | CC BY 4.0 | `Colosseum-v1` |
-| `Colosseum-gltf` | `Colosseum` as glTF 2.0 with baked tiling textures, for real-time renderers | CC BY 4.0 | `Colosseum-gltf-v1` |
-| `Colosseum-ktx2` | `Colosseum-gltf` with UASTC KTX2 textures, which GPUs sample as BC7, ETC2 or ASTC blocks | CC BY 4.0 | `Colosseum-ktx2-v1` |
-| `Colosseum-web` | A lighter glTF `Colosseum` for web browsers, its meshes compressed by gltfpack | CC BY 4.0 | `Colosseum-web-v2` |
+| `Colosseum-gltf` | `Colosseum` as glTF 2.0 with baked tiling textures, for real-time renderers | CC BY 4.0 | `Colosseum-gltf-v2` |
+| `Colosseum-ktx2` | `Colosseum-gltf` with UASTC KTX2 textures, which GPUs sample as BC7, ETC2 or ASTC blocks | CC BY 4.0 | `Colosseum-ktx2-v2` |
+| `Colosseum-web` | A lighter glTF `Colosseum` for web browsers, its meshes compressed by gltfpack | CC BY 4.0 | `Colosseum-web-v3` |
 | `CornellBox` | Eight Cornell Box scenes | CC BY 3.0 | `CornellBox-v1` |
 | `crytek-sponza` | Crytek's Sponza atrium, textured | CC BY 3.0 | `crytek-sponza-v1` |
 | `Dinosaurs` | Two dinosaur skeletons on a ground plane | unknown | `Dinosaurs-v1` |
@@ -78,9 +81,9 @@ Each `asset.json` says how its license was established.
 | `buddha` | 13.9 MiB | 86.7 MiB |
 | `bunny` | 1.5 MiB | 12.8 MiB |
 | `Colosseum` | 73.0 MiB | 302.9 MiB |
-| `Colosseum-gltf` | 117.3 MiB | 275.1 MiB |
-| `Colosseum-ktx2` | 118.3 MiB | 276.3 MiB |
-| `Colosseum-web` | 15.1 MiB | 24.0 MiB |
+| `Colosseum-gltf` | 117.3 MiB | 275.5 MiB |
+| `Colosseum-ktx2` | 118.3 MiB | 276.8 MiB |
+| `Colosseum-web` | 16.0 MiB | 25.7 MiB |
 | `CornellBox` | 0.1 MiB | 1.1 MiB |
 | `crytek-sponza` | 27.7 MiB | 47.2 MiB |
 | `Dinosaurs` | 3.8 MiB | 26.0 MiB |
@@ -247,6 +250,35 @@ bash scripts/pack.sh --record .work/Resources dist Colosseum-ktx2
 Clean runs in the family image give the same files and archive, on arm64 and on x86_64. Its input is release-only,
 so the asset is too (`source` is `null`), published by hand. `scripts/tests/test_gltf_to_ktx2.py` checks the rewrite, the colour spaces and both pins with a stand-in for `ktx`.
 
+## Moving faces apart that lie on each other
+
+Where two faces share a plane, the draw order decides which one shows, and rounding lets both through in slivers. In
+the Colosseum the seats and the floors of the two boxes of honour did so, and thousands of hidden faces besides.
+`scripts/coplanar/separate_faces.py` takes the archive `source.lock` pins and writes the same scene without such pairs;
+`coplanar.json` holds the limits.
+
+```bash
+fetch=third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py
+python3 -I "$fetch" --lock assets/Colosseum-gltf/source.lock --dest .work/in --extract
+python3 -I scripts/coplanar/separate_faces.py .work/in assets/Colosseum-gltf .work/Resources/Models/Colosseum-gltf
+bash scripts/pack.sh --record .work/Resources dist Colosseum-gltf
+```
+
+- A pair is two triangles that face the same way, at most 1 mm apart over a common part of more than 1 cm². Faces that
+  look at each other, a box on a floor, are hidden by the box and stay.
+- The face in front stays. On one plane the one drawn last stays, which is the one both BeschleunigerBallett renderers
+  showed. The other sinks by `step` into its body, less for small parts, and its neighbours stretch with it.
+- In a row of overlapping blocks of one material every second one sinks, so the row does not turn into stairs.
+- `step` is 5 mm in `Colosseum-gltf`. `Colosseum-web` takes 8 mm and tighter limits, since packing rounds it afterwards.
+- After the first round only the smaller face of a pair moves, outwards when it is the one in front. The script looks
+  again until no pair is left, and fails after 12 rounds.
+- Triangles, normals, UVs, materials, textures and nodes stay. `coplanar-report.json` lists what lay on what, each
+  round, and the farthest any corner moved.
+- `pack.sh` measures every asset that has a `coplanar.json` and packs none with a pair. It needs NumPy, so pack these
+  in the family image. `python3 scripts/coplanar/coplanar_faces.py <scene>` lists the pairs of any glTF.
+
+`scripts/tests/test_coplanar.py` checks both scripts on boxes.
+
 ## Generating the lantern market
 
 `LanternMarket` shows and times lighting with many small lights: 160 lanterns, 28 spots under the awnings, four
@@ -288,8 +320,9 @@ version. `gltfpack.json` holds the options, the extensions the output may requir
 ```bash
 fetch=third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py
 python3 -I "$fetch" --lock assets/Colosseum-web/source.lock --dest .work/in --extract
-python3 -I "$fetch" --lock assets/Colosseum-web/encoder.lock --dest .work/in
-python3 -I scripts/meshopt/gltfpack_glb.py .work/in assets/Colosseum-web .work/Resources/Models/Colosseum-web
+python3 -I scripts/coplanar/separate_faces.py .work/in assets/Colosseum-web .work/apart/Colosseum-web
+python3 -I "$fetch" --lock assets/Colosseum-web/encoder.lock --dest .work/apart
+python3 -I scripts/meshopt/gltfpack_glb.py .work/apart assets/Colosseum-web .work/Resources/Models/Colosseum-web
 bash scripts/pack.sh --record .work/Resources dist Colosseum-web
 ```
 
@@ -297,12 +330,18 @@ bash scripts/pack.sh --record .work/Resources dist Colosseum-web
   over the scene, which an 8 km ground makes half a metre, and UVs to 12 bits, which tiling UVs up to 508 cannot take;
   it warned of 161 % and 64 % error. Any gltfpack warning fails the conversion. The floats are not lossless: `-c` and
   `-cc` round them to `bits + 1` mantissa bits, `-cc` with one exponent per axis and mesh. 14 bits moved coplanar
-  faces of the Colosseum's pavilions apart in the golden frame; 16 bits keeps them. Normals take gltfpack's 8-bit
+  faces of the Colosseum's pavilions apart in the golden frame; 16 bits kept them. Normals take gltfpack's 8-bit
   default: 10 bits changed as many pixels.
-- `-cc` over `-c`: 25.1 against 26.8 MB for `Colosseum-web.glb` at 16 bits. `-cz` writes `KHR_meshopt_compression`,
+- `-c` over `-cc`, since v3: `Colosseum-web.glb` has 26.9 MB instead of 25.1. With one exponent per axis and a merged
+  mesh, `-cc` rounds by up to 8 mm and brought 74 to 199 pairs of faces back onto one plane; `-c` rounds by 2 to
+  4 mm. `-cz` writes `KHR_meshopt_compression`,
   which the loader does not read, so `required` refuses it.
 - `-ke` keeps the scene's `extras.active_camera`. gltfpack drops `asset.copyright` always, so the converter writes
   `gltfpack.json`'s back, and puts the exporter's name before gltfpack's in `asset.generator`.
+- `gltfpack.json`'s asset has a `coplanar.json`, so the input is the scene `separate_faces.py` wrote, proved by its
+  report's hashes. Packing rounds positions, so the converter unpacks its own output and fails when two faces share a
+  plane again, by the limits under `packed` in `coplanar.json`. `width` leaves out strips under 1 mm: neighbours that
+  meet at an edge reach over each other by the rounding, along the whole edge. `gltfpack-report.json` says so for the packed file's hash, and `pack.sh` reads it there.
 - The textures are copied byte for byte (gltfpack's `-tc` and `-tw` need its BasisU and WebP build).
 - The output is compared with its source and refused when it differs: the image bytes, the samplers, the material
   names, the triangles and attribute names per material over every instance, the scene's extras, each camera and

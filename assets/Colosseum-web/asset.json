@@ -1,16 +1,16 @@
 {
   "name": "Colosseum-web",
-  "version": 2,
+  "version": 3,
   "file": "Colosseum-web.tar.xz",
-  "sha256": "75f12d4437e3a94e1293766cc96e5285422476892f146abf2b62c99104515b55",
+  "sha256": "16488bddc4f546a5fcba37ac703fc77fbac989d496701353a47c9433b56a393b",
   "summary": "A lighter Colosseum for web browsers: one binary glTF with the author's low-detail crowd, 512-pixel textures and no arena net, its meshes compressed by gltfpack (EXT_meshopt_compression), which the WebGPU demo loads on demand.",
   "license": "CC BY 4.0",
   "attribution": "Sulo456 (https://github.com/Sulo456)",
-  "origin": "AssetANT release Colosseum-web-v1, its meshes compressed by gltfpack",
-  "notes": "Release-only: Colosseum-web-v1 (sha256 70add1f1..., source.lock), itself converted from Colosseum-v1 by scripts/blender/export_gltf.py with assets/Colosseum-web/export-gltf.json and Blender 5.3.0, compressed by scripts/meshopt/gltfpack_glb.py with assets/Colosseum-web/gltfpack.json and gltfpack 1.3 built from meshoptimizer's source release (encoder.lock); LICENSES/NOTICE.txt lists the changes, export-report.json each material's treatment, gltfpack-report.json the compression.",
+  "origin": "AssetANT release Colosseum-web-v1, its coplanar faces moved apart and its meshes compressed by gltfpack",
+  "notes": "Release-only: Colosseum-web-v1 (sha256 70add1f1..., source.lock), itself converted from Colosseum-v1 by scripts/blender/export_gltf.py with assets/Colosseum-web/export-gltf.json and Blender 5.3.0, its faces that lay on each other moved apart by scripts/coplanar/separate_faces.py with assets/Colosseum-web/coplanar.json, then compressed by scripts/meshopt/gltfpack_glb.py with assets/Colosseum-web/gltfpack.json and gltfpack 1.3 built from meshoptimizer's source release (encoder.lock); LICENSES/NOTICE.txt lists the changes, export-report.json each material's treatment, coplanar-report.json the moved faces, gltfpack-report.json the compression.",
   "source": null,
   "unpacked": {
-    "files": 6,
-    "bytes": 25142903
+    "files": 7,
+    "bytes": 26945033
   }
 }

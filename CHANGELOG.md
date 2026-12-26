@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `Colosseum-gltf-v2`, `Colosseum-ktx2-v2` and `Colosseum-web-v3`: faces that lay on each other are a few millimetres
+  apart, so the steps of the two boxes of honour no longer change with the draw order. No triangle, texture or
+  material changed. `Colosseum-web-v3` is packed with gltfpack's `-c`
+  instead of `-cc`, which rounded faces back onto one plane.
+- `scripts/coplanar/coplanar_faces.py` finds faces on one plane and `separate_faces.py` moves them apart. `pack.sh`
+  refuses an asset with a `coplanar.json` whose faces lie on each other.
 - The flags of the lint gates stand once, in `quality-report.toml`. The push hook and a run by hand now check
   copied code too, as CI does.
 - Remove `.github/actionlint.yaml`: the hub's lint gate brings the runner labels.
