@@ -41,7 +41,7 @@ def box(low, high):
 
 def scene(*meshes, nodes=None):
     """(document, buffer) of one node per mesh; a mesh is (material, box, box, ...)."""
-    doc = {"asset": {"version": "2.0"}, "scene": 0, "materials": [{"name": "Stone"}, {"name": "Wood"}],
+    doc: dict = {"asset": {"version": "2.0"}, "scene": 0, "materials": [{"name": "Stone"}, {"name": "Wood"}],
            "accessors": [], "bufferViews": [], "meshes": [], "buffers": [{"byteLength": 0}]}
     binary = b""
 
