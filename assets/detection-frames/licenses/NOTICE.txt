@@ -1,0 +1,7 @@
+Fifty photographs from Wikimedia Commons, chosen and labelled by hand for OxidANT's detector tests.
+ATTRIBUTION.md names every photo's title, page, author, licence and changes; manifest.json holds the same with the boxes.
+Licences: CC0 1.0, public domain, CC BY 2.0, CC BY 3.0 and CC BY 4.0. None is share-alike, non-commercial or no-derivatives.
+Changes to every photo: at most 1600 pixels on the long side, saved again as JPEG, metadata removed.
+No author endorses this set or its use. The boxes and the manifest are CC0 1.0; its legal code is in CC0-1.0.txt.
+Legal codes: https://creativecommons.org/licenses/by/2.0/legalcode, https://creativecommons.org/licenses/by/3.0/legalcode,
+https://creativecommons.org/licenses/by/4.0/legalcode

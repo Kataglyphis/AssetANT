@@ -1,0 +1,16 @@
+{
+  "name": "detection-frames",
+  "version": 1,
+  "file": "detection-frames.tar.xz",
+  "sha256": "cc56c70a57cd517634652292a34a2d9ab2bc873e5d1e32c6e3436a20d19f59d1",
+  "summary": "Fifty labelled photos, 29 with 47 cats and 21 without, to measure what OxidANT's detector finds and what it takes for a cat.",
+  "license": "CC0 1.0, public domain and CC BY 2.0, 3.0 and 4.0, one per photo",
+  "attribution": "The authors named in ATTRIBUTION.md",
+  "origin": "https://commons.wikimedia.org/",
+  "notes": "Release-only: each photo's licence was read on its own Wikimedia Commons page in December 2026. ATTRIBUTION.md and manifest.json name page, author, licence and changes; LICENSES/NOTICE.txt sums them up.",
+  "source": null,
+  "unpacked": {
+    "files": 55,
+    "bytes": 18788909
+  }
+}
