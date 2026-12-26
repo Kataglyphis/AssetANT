@@ -45,6 +45,7 @@ Initialize `third_party/ANTfrastructure` before running `scripts/check.sh` in a 
 | `Colosseum-web` | A lighter glTF `Colosseum` for web browsers, its meshes compressed by gltfpack | CC BY 4.0 | `Colosseum-web-v2` |
 | `CornellBox` | Eight Cornell Box scenes | CC BY 3.0 | `CornellBox-v1` |
 | `crytek-sponza` | Crytek's Sponza atrium, textured | CC BY 3.0 | `crytek-sponza-v1` |
+| `detection-frames` | Fifty labelled photos with and without cats, for OxidANT's detector tests | CC0 1.0, public domain, CC BY | `detection-frames-v1` |
 | `Dinosaurs` | Two dinosaur skeletons on a ground plane | unknown | `Dinosaurs-v1` |
 | `JurassicPark` | A mosquito in amber | CC BY 4.0 | `JurassicPark-v2` |
 | `kloofendal_43d_clear_puresky` | A clear midday sky as six cube faces, from Greg Zaal's Poly Haven HDRI | CC0 1.0 | `kloofendal_43d_clear_puresky-v1` |
@@ -68,7 +69,9 @@ Each `asset.json` says how its license was established.
   license. Reuse beyond the Kataglyphis projects needs his consent.
 - `sibenik` is non-commercial. The three Stanford scans may not be used commercially without
   Stanford's permission.
-- The `Colosseum` assets, the sky and the `LanternMarket` are release-only: their releases are the only copy of their
+- `detection-frames` holds photos from Wikimedia Commons, each under its own licence. Its `ATTRIBUTION.md` names page,
+  author, licence and changes per photo.
+- The `Colosseum` assets, the sky, `detection-frames` and the `LanternMarket` are release-only: their releases are the only copy of their
   files ([conversions](#converting-a-blender-scene-to-gltf)).
 
 | Asset | Archive | Unpacked |
@@ -83,6 +86,7 @@ Each `asset.json` says how its license was established.
 | `Colosseum-web` | 15.1 MiB | 24.0 MiB |
 | `CornellBox` | 0.1 MiB | 1.1 MiB |
 | `crytek-sponza` | 27.7 MiB | 47.2 MiB |
+| `detection-frames` | 17.9 MiB | 17.9 MiB |
 | `Dinosaurs` | 3.8 MiB | 26.0 MiB |
 | `JurassicPark` | 0.4 MiB | 1.5 MiB |
 | `kloofendal_43d_clear_puresky` | 0.5 MiB | 0.5 MiB |
