@@ -10,74 +10,130 @@ on:
         description: "An existing tag, <name>-v<N>"
         required: true
 
-permissions:
-  contents: write
+permissions: {}
 
-# A release must not stop half-way, so its group never cancels.
+# A tag and its manual artifact rerun share one non-cancelling lane.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  release:
+  produce:
+    name: Produce the asset payload
     # No container (owner rule: no stock images); Ubuntu 26.04's tar and xz repack Debian 13's first releases byte for byte.
     runs-on: ubuntu-26.04
     timeout-minutes: 90
+    permissions:
+      contents: read
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
-      GH_TOKEN: ${{ github.token }}
+    outputs:
+      name: ${{ steps.item.outputs.name }}
+      revision: ${{ steps.item.outputs.revision }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ inputs.tag || github.ref_name }}
           submodules: 'true'
+          persist-credentials: false
 
-      - name: Match the tag to its asset.json
-        id: asset
+      - name: Record the strict tag identity
+        id: item
         shell: bash
         run: |
-          name="${TAG%-v*}"
-          spec="assets/${name}/asset.json"
-          [[ -f "${spec}" ]] || { echo "::error::no ${spec} for tag ${TAG}"; exit 1; }
-          version="$(jq -r '.version' "${spec}")"
-          [[ "${TAG}" == "${name}-v${version}" ]] || { echo "::error::${TAG} is not ${name}-v${version}, the version ${spec} records"; exit 1; }
-          {
-            echo "name=${name}"
-            echo "file=$(jq -r '.file' "${spec}")"
-            echo "sha256=$(jq -r '.sha256' "${spec}")"
-          } >>"${GITHUB_OUTPUT}"
-          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            echo "published=true" >>"${GITHUB_OUTPUT}"
-          elif [[ "$(jq -r '.source == null' "${spec}")" == "true" ]]; then
-            echo "::error::${name} is release-only (source is null): publish ${TAG} by hand with release-files.sh first"
+          set -euo pipefail
+          revision="$(git rev-parse --verify "HEAD^{commit}")"
+          [[ "${revision}" =~ ^[0-9a-f]{40}$ ]] || { printf '::error::HEAD is not a full commit revision\n'; exit 1; }
+          [[ "${TAG}" =~ ^([A-Za-z0-9][A-Za-z0-9._-]*)-v([1-9][0-9]*)$ ]] || {
+            printf '::error::tag %s is not <name>-v<N> with a positive version\n' "${TAG}"
             exit 1
-          else
-            echo "published=false" >>"${GITHUB_OUTPUT}"
-          fi
+          }
+          name="${BASH_REMATCH[1]}"
+          version="${BASH_REMATCH[2]}"
+          spec="assets/${name}/asset.json"
+          [[ -f "${spec}" ]] || { printf '::error::no %s for tag %s\n' "${spec}" "${TAG}"; exit 1; }
+          source_kind="$(python3 - "${spec}" "${name}" "${version}" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
 
-      # A release made by hand (gh release create with the packed files) is checked, never replaced.
-      - name: Check the published archive
-        if: steps.asset.outputs.published == 'true'
+          path, expected_name, expected_version = sys.argv[1], sys.argv[2], int(sys.argv[3])
+          spec = json.loads(Path(path).read_text(encoding="utf-8"))
+          if spec.get("name") != expected_name:
+              raise SystemExit(f"{path}: name {spec.get('name')!r} does not match {expected_name!r}")
+          actual_version = spec.get("version")
+          if type(actual_version) is not int or actual_version != expected_version:
+              raise SystemExit(f"{path}: version {actual_version!r} does not match tag version {expected_version}")
+          if "source" not in spec:
+              raise SystemExit(f"{path}: source is missing")
+          if spec["source"] is not None and not isinstance(spec["source"], dict):
+              raise SystemExit(f"{path}: source must be an object or null")
+          print("release-only" if spec["source"] is None else "source-backed")
+          PY
+          )"
+          {
+            printf 'name=%s\n' "${name}"
+            printf 'revision=%s\n' "${revision}"
+            printf 'source=%s\n' "${source_kind}"
+          } >>"${GITHUB_OUTPUT}"
+
+      - name: Check the pinned shared identity on a new tag
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         shell: bash
         env:
-          FILE: ${{ steps.asset.outputs.file }}
-          SHA256: ${{ steps.asset.outputs.sha256 }}
+          REVISION: ${{ steps.item.outputs.revision }}
         run: |
-          gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" --pattern "${FILE}" --dir published
-          echo "${SHA256}  published/${FILE}" | sha256sum -c -
+          set -euo pipefail
+          python3 -I third_party/ANTfrastructure/shared/python/release_data_item.py \
+            --kind asset --root . --tag "${TAG}" --revision "${REVISION}" --identity-only
 
-      - name: Pack it from its pinned source
-        if: steps.asset.outputs.published == 'false'
+      - name: Repack a source-backed asset
+        if: steps.item.outputs.source == 'source-backed'
         shell: bash
         env:
-          NAME: ${{ steps.asset.outputs.name }}
+          NAME: ${{ steps.item.outputs.name }}
         run: |
+          set -euo pipefail
           bash scripts/fetch-source.sh "${NAME}" "${RUNNER_TEMP}/source"
           bash scripts/release-files.sh "${RUNNER_TEMP}/source/Resources" "${NAME}" dist
 
-      - name: Publish the release
-        if: steps.asset.outputs.published == 'false'
+      - name: Download a complete release-only payload
+        if: steps.item.outputs.source == 'release-only'
         shell: bash
+        env:
+          NAME: ${{ steps.item.outputs.name }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "${TAG}" dist/"${TAG}"/* --repo "${GITHUB_REPOSITORY}" \
-            --verify-tag --title "${TAG}" --notes-file "dist/${TAG}.md"
+          set -euo pipefail
+          payload="dist/${TAG}"
+          rm -rf -- "${payload}"
+          mkdir -p -- "${payload}"
+          draft="$(gh release view "${TAG}" --repo "${GH_REPO}" --json isDraft --jq '.isDraft')" || {
+            printf '::error::%s is release-only and %s has no readable release; if absent, follow docs/assets.md#release-only-publication to run shared release_data_item.py --publish after the tag exists remotely, then rerun the tag workflow\n' "${NAME}" "${TAG}"
+            exit 1
+          }
+          [[ "${draft}" == "false" ]] || {
+            printf '::error::%s is not a published non-draft release; drafts are never repaired\n' "${TAG}"
+            exit 1
+          }
+          gh release download "${TAG}" --repo "${GH_REPO}" --dir "${payload}"
+
+      - name: Upload the complete flat payload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: asset-${{ steps.item.outputs.name }}
+          path: dist/${{ env.TAG }}/
+          if-no-files-found: error
+
+  finalize:
+    name: Finalize the asset release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: produce
+    permissions:
+      contents: write
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/release-data-item.yml@develop
+    with:
+      kind: asset
+      artifact: asset-${{ needs.produce.outputs.name }}
+      revision: ${{ needs.produce.outputs.revision }}

@@ -21,16 +21,4 @@ bash "${root}/scripts/pack.sh" "${resources}" "${dir}" "${name}"
 cp "${spec}" "${dir}/${name}.asset.json"
 (cd "${dir}" && sha256sum "${file}" "${name}.asset.json" >SHA256SUMS)
 
-{
-  jq -r '"\(.summary)",
-    "",
-    "License: \(.license). Attribution: \(.attribution).",
-    (if (.notes // "") != "" then "", .notes else empty end),
-    "",
-    "`tar -xJf \(.file)` gives `\(.name)/`, with its credit in `\(.name)/ATTRIBUTION.txt`."' "${spec}"
-  printf '\nSHA-256:\n```\n'
-  cat "${dir}/SHA256SUMS"
-  printf '```\n'
-} >"${out}/${tag}.md"
-
-printf '%s: upload %s/* with notes %s\n' "${tag}" "${dir}" "${out}/${tag}.md"
+printf '%s: complete flat payload in %s\n' "${tag}" "${dir}"

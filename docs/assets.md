@@ -13,7 +13,7 @@ Why scenes live outside the code, and the lock every consumer keeps:
 | `assets/<name>/licenses/` | Optional, verified original license texts and provenance included beside the asset |
 | `scripts/pack.sh` | `pack.sh [--record] <Resources dir> <out dir> [name ...]`: one reproducible archive per asset plus `SHA256SUMS`; fails when an archive does not hash to its `asset.json` |
 | `scripts/fetch-source.sh` | `fetch-source.sh <name> <dir>`: a sparse, blob-less checkout of the commit `source` pins, with only that directory |
-| `scripts/release-files.sh` | `release-files.sh <Resources dir> <name> <out dir>`: a release's files in `<out>/<name>-v<N>/`, its notes in `<out>/<name>-v<N>.md` |
+| `scripts/release-files.sh` | `release-files.sh <Resources dir> <name> <out dir>`: the exact flat payload in `<out>/<name>-v<N>/`: archive, metadata copy and `SHA256SUMS`, with no local notes file |
 | `scripts/lib/asset-spec.sh` | One asset-specific path and missing-file verdict shared by fetch, pack and release |
 | `assets/<name>/export-gltf.json` | Optional: the glTF export's settings |
 | `scripts/blender/export_gltf.py` | Runs inside Blender: bakes a scene's box-projected and procedural materials into tiling textures and exports glTF 2.0 ([below](#converting-a-blender-scene-to-gltf)) |
@@ -26,8 +26,8 @@ Why scenes live outside the code, and the lock every consumer keeps:
 | `assets/<name>/scene.json` | Optional: what a generated scene consists of |
 | `scripts/lanterns/lantern_market.py` | Writes the `LanternMarket` scene from its `scene.json` ([below](#generating-the-lantern-market)) |
 | `scripts/check.py` | Validates every `asset.json` and that the table under [The assets](#the-assets) lists it |
-| `scripts/check.sh` | The push check (`check.yml`): `check.py`, the Python tests and the asset-spec suite, on the family image's CPython only |
-| `.github/workflows/release.yml` | A tag `<name>-v<N>` packs that asset from its pinned source and publishes the release |
+| `scripts/check.sh` | The push check (`check.yml`): `check.py`, Python unit and workflow tests, and the shell suites on the family image's CPython |
+| `.github/workflows/release.yml` | A read-only producer uploads `asset-<name>` on tags and manual dispatch; only a tag push calls the shared finalizer |
 
 Initialize `third_party/ANTfrastructure` before running `scripts/check.sh` in a fresh checkout.
 
@@ -138,6 +138,8 @@ One release per asset version, tag `<name>-v<N>`, carrying `<name>.tar.xz`, `<na
 and `SHA256SUMS`, at `https://github.com/Kataglyphis/AssetANT/releases/download/<name>-v<N>/<name>.tar.xz`.
 One release per asset, not one bundle, so a consumer's lock moves one line when one asset changes.
 
+For a source-backed version, record and check the bytes, then commit and push its tag:
+
 ```bash
 bash scripts/fetch-source.sh <name> .work/src          # or any checkout of source.repository at source.commit
 bash scripts/pack.sh --record .work/src/Resources dist <name>   # writes sha256 and unpacked into asset.json
@@ -145,23 +147,50 @@ docker run --rm -v "$PWD:/workspace" -w /workspace ghcr.io/kataglyphis/kataglyph
 git commit -am "<name>: v<N>" && git tag <name>-v<N> && git push origin develop <name>-v<N>
 ```
 
-`release.yml` then repacks the asset from its pinned source on an `ubuntu-26.04` runner (no
-container) and publishes it only when the archive hashes to `asset.json`'s `sha256`. A release
-that already exists is checked, never replaced. To publish by hand, from the same files:
+The producer checks out the tag and records its full HEAD. It always fetches and repacks a
+source-backed asset, even when a release exists. A release-only asset instead downloads its
+complete existing release. Both paths upload flat `dist/<tag>/` as `asset-<name>`. Manual dispatch
+uploads that artifact too, but has no finalizer and publishes nothing.
 
-```bash
-bash scripts/release-files.sh <Resources dir> <name> dist
-gh release create <name>-v<N> dist/<name>-v<N>/* --title <name>-v<N> --notes-file dist/<name>-v<N>.md
-```
+Only a tag push calls [shared release finalization](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md#shared-release-finalization).
+It verifies an existing release or creates an absent source-backed one, then verifies the complete
+payload and deterministic notes. Drafts and mismatches fail without upload, edit, delete or repair.
+`scripts/release-files.sh` writes no notes; the shared layer owns them.
+
+### Release-only publication
+
+Release-only producers never invent a source, create a missing tag, or repair a draft or mismatch.
+They require a complete, existing, non-draft release; absence fails with this section's instruction.
+
+Use this ordering for a new release-only version:
+
+1. Build and record the candidate, run the checks, and commit the final `asset.json`.
+2. Push the commit and `<name>-v<N>` so the tag exists remotely. The first tag run can fail while
+   the release is absent; let it finish.
+3. In a clean checkout of that exact tag, initialize the pinned hub, authenticate `gh`, and run:
+
+   ```bash
+   bash scripts/release-files.sh <Resources dir> <name> dist
+   FULL_COMMIT="$(git rev-parse HEAD)"
+   DATA_ITEM_TAG="<name>-v<N>"
+   python3 -I third_party/ANTfrastructure/shared/python/release_data_item.py \
+     --kind asset --root . --tag "${DATA_ITEM_TAG}" --revision "${FULL_COMMIT}" \
+     --payload "dist/${DATA_ITEM_TAG}" --repo Kataglyphis/AssetANT --publish
+   ```
+
+   `--publish` is explicit. It checks the remote tag and complete payload, verifies an existing
+   release or creates an absent one, and then verifies the result. Do not bypass those absence and
+   post-publication checks with a direct release command.
+4. Rerun the tag workflow for CI verification, or rely on the explicit post-publish verification.
 
 ## Adding or changing an asset
 
 1. Its files must sit in a public commit: `source` names the repository, commit and directory
    (`Resources/...`, as `pack.sh` takes a `Resources` directory). A scene that exists nowhere
-   else may instead be **release-only**: `source` is `null`, `pack.sh` packs it from
-   `<Resources dir>/Models/<name>`, `fetch-source.sh` refuses it, and it is published by hand with
-   `release-files.sh` and `gh release create` before its tag reaches `release.yml`, which then only
-   checks the published archive's hash. Its release is the only copy of its files (`Colosseum`).
+   else may instead be **release-only**: `source` is `null`. `pack.sh` packs it from
+   `<Resources dir>/Models/<name>`, and `fetch-source.sh` refuses it. Follow
+   [Release-only publication](#release-only-publication); never invent a source or repair a mismatch.
+   Its release is the only copy of its files (`Colosseum`).
 2. Write `assets/<name>/asset.json` with every field. `license` and `attribution` are what can be
    shown, from a license file, the files' own headers or the place they came from, and `unknown`
    otherwise, never a guess; `notes` says how it was established.
@@ -195,8 +224,8 @@ It never saves the `.blend`. What it changes, and why:
 - `export-report.json` beside the export records the Blender version, the source's SHA-256 and each material's
   treatment.
 
-The bake runs on the CPU when Cycles finds no GPU. The output is not byte-reproducible across Blender builds, so a converted asset is release-only (`source` is `null`): pack it
-from `Resources/Models/<name>` with `pack.sh --record` and publish it by hand. The `NOTICE.txt` in its `licenses` folder names
+The bake runs on the CPU when Cycles finds no GPU. The output is not byte-reproducible across Blender builds, so a converted asset is release-only (`source` is `null`). Pack it
+from `Resources/Models/<name>` with `pack.sh --record`. The `NOTICE.txt` in its `licenses` folder names
 the changes, which CC BY 4.0 requires.
 
 ## Converting an HDRI to cube faces
@@ -215,7 +244,7 @@ bash scripts/pack.sh --record .work/Resources dist <name>
 ```
 
 The faces hash the same in the family image and on hosts with other builds. The HDRI sits in no repository, so
-the asset is still release-only (`source` is `null`), published by hand.
+the asset is still release-only (`source` is `null`).
 `scripts/tests/test_equirect_to_cubemap.py` checks the orientation, the yaw, the seams and the pin on a synthetic HDR.
 
 ## Converting glTF textures to KTX2
@@ -249,7 +278,7 @@ bash scripts/pack.sh --record .work/Resources dist Colosseum-ktx2
   the base-level PSNR `ktx create` measured against its source.
 
 Clean runs in the family image give the same files and archive, on arm64 and on x86_64. Its input is release-only,
-so the asset is too (`source` is `null`), published by hand. `scripts/tests/test_gltf_to_ktx2.py` checks the rewrite, the colour spaces and both pins with a stand-in for `ktx`.
+so the asset is too (`source` is `null`). `scripts/tests/test_gltf_to_ktx2.py` checks the rewrite, the colour spaces and both pins with a stand-in for `ktx`.
 
 ## Generating the lantern market
 
@@ -270,7 +299,7 @@ bash scripts/pack.sh --record .work/Resources dist LanternMarket
 - Two runs in the family image write the same bytes. PNG and glTF bytes depend on Pillow's zlib, so pack it there.
 
 `scripts/tests/test_lantern_market.py` checks the triangles, the lights, the cameras and that two runs agree. Its files sit in
-no commit, so the asset is release-only (`source` is `null`), published by hand.
+no commit, so the asset is release-only (`source` is `null`).
 
 ## Using an asset
 
@@ -315,5 +344,5 @@ bash scripts/pack.sh --record .work/Resources dist Colosseum-web
   and hashes, and gltfpack's own report.
 
 Clean runs in the family image give the same archive, and a GCC build of gltfpack writes the same GLB as the clang
-build. Its input is release-only, so the asset is too (`source` is `null`), published by hand.
+build. Its input is release-only, so the asset is too (`source` is `null`).
 `scripts/tests/test_gltfpack_glb.py` checks the credit, the comparison and both pins with a stand-in for gltfpack.

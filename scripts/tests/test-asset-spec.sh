@@ -47,7 +47,15 @@ t_assert_ok test -f "${work}/packed output/example.tar.xz"
 t_capture_command output status bash "${fixture}/scripts/release-files.sh" \
   "${work}/fetched source/Resources" example "${work}/release output"
 t_assert_eq 0 "${status}"
-t_assert_ok test -f "${work}/release output/example-v1/example.asset.json"
+payload="${work}/release output/example-v1"
+t_assert_ok test -f "${payload}/example.tar.xz"
+t_assert_ok test -f "${payload}/example.asset.json"
+t_assert_ok test -f "${payload}/SHA256SUMS"
+t_assert_eq $'SHA256SUMS\nexample.asset.json\nexample.tar.xz' \
+  "$(find "${payload}" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort)"
+t_assert_eq $'example.asset.json\nexample.tar.xz' "$(cut -c 67- "${payload}/SHA256SUMS" | LC_ALL=C sort)"
+t_assert_ok bash -c 'cd "$1" && sha256sum -c SHA256SUMS' _ "${payload}"
+t_assert_fails test -e "${work}/release output/example-v1.md"
 
 t_case 'a release-only asset packs from Resources/Models/<name> and has nothing to fetch'
 mkdir -p "${fixture}/assets/solo" "${work}/solo res/Models/solo" || exit 1
@@ -61,6 +69,14 @@ t_assert_eq 0 "${status}"
 t_capture_command output status tar -xJOf "${work}/solo packed/solo.tar.xz" solo/ATTRIBUTION.txt
 t_assert_eq 0 "${status}"
 t_assert_contains "${output}" 'Release-only: this archive is the only copy of its files.'
+t_capture_command output status bash "${fixture}/scripts/release-files.sh" \
+  "${work}/solo res" solo "${work}/solo release"
+t_assert_eq 0 "${status}"
+t_assert_ok test -f "${work}/solo release/solo-v1/solo.tar.xz"
+t_assert_ok test -f "${work}/solo release/solo-v1/solo.asset.json"
+t_assert_ok test -f "${work}/solo release/solo-v1/SHA256SUMS"
+t_assert_ok bash -c 'cd "$1" && sha256sum -c SHA256SUMS' _ "${work}/solo release/solo-v1"
+t_assert_fails test -e "${work}/solo release/solo-v1.md"
 
 missing="no ${fixture}/assets/absent/asset.json"
 t_case 'all three callers keep exit 2 and the exact missing-spec diagnostic'
