@@ -56,6 +56,6 @@ Only it publishes the site.
 
 ## 6. Docs owned by this repo
 
-`README.md` is the front page; `docs/assets.md` holds the rest. The
-[site](https://kataglyphis.github.io/AssetANT/) is built from them. A behaviour change updates its doc
-in the same commit.
+`README.md` is the front page. `docs/assets.md` owns asset and release rules.
+`docs/converters.md` owns the converter guides. The [site](https://kataglyphis.github.io/AssetANT/)
+is built from them. A behaviour change updates its owning doc in the same commit.
