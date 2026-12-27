@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 2026-12-27 — The same badges as every repository
+
+- The badges follow the hub's one set: the same names in the same order in every repository, and the rest behind
+  `All workflows`. A badge turns red only for a run on the default branch.
+
 - Add `detection-frames`, fifty photos from Wikimedia Commons with a box around every cat, for OxidANT's detector tests.
 - The flags of the lint gates stand once, in `quality-report.toml`. The push hook and a run by hand now check
   copied code too, as CI does.
