@@ -56,7 +56,8 @@ A consumer does not clone this: it pins each archive in a lock, as
 | Topic | Read |
 | --- | --- |
 | The assets, their licences, sizes and releases | [docs/assets.md](docs/assets.md#the-assets) |
-| What each file here does | [docs/assets.md](docs/assets.md#layout) |
+| Asset and release files | [docs/assets.md](docs/assets.md#layout) |
+| Converters | [docs/converters.md](docs/converters.md#layout) |
 | What an archive holds, and why its bytes are reproducible | [docs/assets.md](docs/assets.md#an-archive) |
 | Releasing, adding or changing an asset | [docs/assets.md](docs/assets.md#releasing) |
 | Using an asset in a consumer | [docs/assets.md](docs/assets.md#using-an-asset) |
