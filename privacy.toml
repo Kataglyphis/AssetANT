@@ -1,0 +1,18 @@
+# The facts behind PRIVACY.md and PRIVACY.de.md: https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/privacy-facts.md
+name = "AssetANT"
+url = "https://github.com/Kataglyphis/AssetANT"
+changed = 2027-01-02
+scope = { en = "For the 3D scenes and pictures.", de = "Für die 3D-Szenen und Bilder." }
+summary = { en = "The scenes are files. They hold nothing about you and send nothing.", de = "Die Szenen sind Dateien. Sie enthalten nichts über dich und senden nichts." }
+deleting = { en = "Delete the files.", de = "Lösche die Dateien." }
+
+[[contact]]
+who = "GitHub"
+hosts = ["github.com"]
+when = { en = "You or a program of yours downloads a scene.", de = "Du oder ein Programm von dir lädt eine Szene herunter." }
+receives = { en = "Your IP address and what was requested", de = "Deine IP-Adresse und was abgerufen wurde" }
+policy = "https://docs.github.com/privacy"
+
+[[quiet]]
+hosts = ["casual-effects.com", "commons.wikimedia.org", "dl.polyhaven.org", "graphics.stanford.edu", "polyhaven.com", "sketchfab.com"]
+why = "where each scene and picture comes from; only the build of a release reads from there"

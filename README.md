@@ -63,6 +63,7 @@ A consumer does not clone this: it pins each archive in a lock, as
 | Using an asset in a consumer | [docs/assets.md](docs/assets.md#using-an-asset) |
 | Why scenes live outside the code | [`data-repositories.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/data-repositories.md) |
 | Rules for agents and contributors | [AGENTS.md](AGENTS.md) |
+| What it does with your data | [PRIVACY.md](PRIVACY.md) |
 | Known work; changes | [BACKLOG.md](BACKLOG.md), [CHANGELOG.md](CHANGELOG.md) |
 | This README and docs/ as a site | [kataglyphis.github.io/AssetANT](https://kataglyphis.github.io/AssetANT/) |
 

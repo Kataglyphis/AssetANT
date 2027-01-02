@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 2027-01-02 — A privacy page
+
+- [PRIVACY.md](PRIVACY.md) and its German twin say which servers this repository contacts. Both are built from
+  `privacy.toml`.
+
 ### 2026-12-27 — The same badges as every repository
 
 - The badges follow the hub's one set: the same names in the same order in every repository, and the rest behind
